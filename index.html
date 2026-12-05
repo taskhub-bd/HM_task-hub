@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task Hub</title>
+<style>
+:root{--a:#7c5cff;--b:#00d4ff;--c:#1b1d3a;--t:#f2f3ff;--m:#aeb3d2;--ok:#2ecc71;--no:#ff4d6d;--w:#f1c40f}
+*{box-sizing:border-box;margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif}
+body{background:linear-gradient(135deg,#0f1020,#1a1040,#0b2a3f);background-size:300% 300%;animation:bg 14s ease infinite;color:var(--t);min-height:100vh}
+@keyframes bg{50%{background-position:100% 100%}}@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.wrap{max-width:560px;margin:0 auto;padding:16px}.card{background:linear-gradient(145deg,#24264d,#171a36 72%,#172b43);border:1px solid #ffffff18;border-radius:20px;padding:18px;margin:14px 0;animation:up .35s both;box-shadow:0 12px 32px #0007}
+button{border:0;border-radius:13px;padding:13px 16px;font-size:16px;color:#fff;background:linear-gradient(90deg,var(--a),var(--b));cursor:pointer;width:100%;margin:6px 0}
+button:disabled{opacity:.45;cursor:not-allowed}button.g{background:#30345f}button.ok{background:var(--ok)}button.no{background:var(--no)}input,select{width:100%;padding:13px;margin:7px 0;border-radius:11px;border:1px solid #454a7d;background:#12132b;color:var(--t);font-size:16px}
+p{color:var(--m);margin:7px 0;line-height:1.5}h2,h3{margin-bottom:9px}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top button{width:auto;padding:9px 12px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #34375f}.row span{color:var(--m)}.row b{overflow-wrap:anywhere}.tag{padding:4px 9px;border-radius:20px;font-size:12px;background:#565b80;white-space:nowrap}.requested{background:#b18a20}.finished{background:#b18a20}.approved,.paid{background:#218a52}.rejected{background:#a83450}.stats{display:flex;gap:8px}.stats>div{flex:1;text-align:center;padding:12px 6px;border-radius:13px;background:#12132b}.stats h2{font-size:23px}.money{font-size:28px;font-weight:850;background:linear-gradient(90deg,#7df5bd,#62dcff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 4px 18px #00d4ff22}.note{border:1px solid #555b91;padding:12px;border-radius:12px;margin:10px 0;background:#171936}.small{font-size:13px}.danger{color:#ff9aaa}textarea{width:100%;min-height:150px;padding:14px;margin:7px 0;border-radius:13px;border:1px solid #555b91;background:#12132b;color:var(--t);font-size:16px;resize:vertical;line-height:1.6}.about-hero{position:relative;overflow:hidden;border:1px solid #6265a5;background:radial-gradient(circle at 15% 15%,#735cff88,transparent 38%),radial-gradient(circle at 90% 85%,#00d4ff55,transparent 40%),linear-gradient(145deg,#25204e,#111a38 65%,#102d43);padding:24px;border-radius:20px;min-height:210px;box-shadow:0 12px 34px #0007}.about-hero:after{content:"✦";position:absolute;right:22px;top:10px;font-size:82px;color:#ffffff18}.about-content{white-space:pre-wrap;line-height:1.8;color:#e8eaff;font-size:15px;overflow-wrap:anywhere;min-height:70px}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:linear-gradient(110deg,#6b4eff,#087fba,#13a875);color:#fff;padding:14px 20px;border:1px solid #ffffff55;border-radius:16px;z-index:100;max-width:92%;width:max-content;text-align:center;font-weight:700;box-shadow:0 12px 35px #0009;animation:toastIn .28s ease-out}#toast.bad{background:linear-gradient(110deg,#d93663,#a12c75)}#toast.info{background:linear-gradient(110deg,#365eea,#078eaa)}@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}.learn-box{border:1px solid #5d7cff88;background:linear-gradient(145deg,#34266b,#153c58);padding:16px;border-radius:18px;margin:12px 0}.learn-video{display:block;width:100%;max-height:70vh;background:#050712;border-radius:14px;margin:14px 0}.learn-title{background:linear-gradient(90deg,#a99aff,#63e6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body><div class="wrap" id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* আপনার দেওয়া মূল সেটিংস — অপরিবর্তিত */
+const CFG={apiKey:"AIzaSyATRJpA3z3oogX32kDjlSnzG-VgWAoe-Wc",authDomain:"taskhub-378bb.firebaseapp.com",projectId:"taskhub-378bb",storageBucket:"taskhub-378bb.firebasestorage.app",messagingSenderId:"332449265082",appId:"1:332449265082:web:d8028eeb2c828c1d145983"};
+const ADMIN="admin@tasks.app";   // admin নামে account খুললে এটাই আপনার email
+const MSG="61596612774359"; // facebook.com/ এর পরের নাম
+const NTFY="taskhub-378bb-k7x2q9m4w8"; // ntfy app এ এই topic subscribe করবেন
+/* ================================= */
+firebase.initializeApp(CFG);
+const auth=firebase.auth(),db=firebase.firestore(),tasks=db.collection("tasks");
+const withdrawals=db.collection("withdrawals"),settings=db.collection("settings");
+const $=s=>document.querySelector(s),app=$("#app");
+const em=u=>u.toLowerCase()+"@tasks.app";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"৳"+(Number(n)||0).toFixed(2).replace(/\.00$/,"");
+const statusText={requested:"অপেক্ষায়",ready:"তথ্য প্রস্তুত",finished:"যাচাই চলছে",approved:"সম্পূর্ণ ✅",rejected:"রিজেক্ট ❌",paid:"টাকা পাঠানো হয়েছে",pending:"অপেক্ষায়"};
+const tag=s=>`<span class="tag ${esc(s)}">${statusText[s]||esc(s||"অজানা")}</span>`;
+function toast(t){const old=document.getElementById("toast");if(old)old.remove();const d=document.createElement("div");d.id="toast";d.textContent=t;d.className=/সমস্যা|যায়নি|যথেষ্ট নয়|সঠিক|রিজেক্ট/i.test(t)?"bad":(/অপেক্ষা|যাচাই/i.test(t)?"info":"");document.body.append(d);setTimeout(()=>{if(d.isConnected)d.remove()},3500)}
+function notify(message,title="Task Hub"){fetch("https://ntfy.sh/"+NTFY,{method:"POST",body:message,headers:{Title:title}}).catch(()=>{});}
+function errText(e){return e?.message||e?.code||"আবার চেষ্টা করুন।"}
+let unsubscribers=[];
+function clearSubs(){unsubscribers.forEach(f=>{try{f()}catch(e){}});unsubscribers=[]}
+auth.onAuthStateChanged(u=>{clearSubs();if(!u)login();else if(u.email===ADMIN)admin();else user(u)});
+
+function login(){
+ app.innerHTML=`<div class="card"><h2>স্বাগতম 👋</h2><p>নাম ও Password দিয়ে Account খুলুন অথবা Login করুন।</p>
+ <input id="u" placeholder="নাম (ইংরেজি অক্ষর/সংখ্যা)" autocomplete="username">
+ <input id="p" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
+ <button id="signup">Account খুলুন</button><button class="g" id="signin">Login</button><p id="error"></p></div>`;
+ const go=async method=>{const name=$("#u").value.trim().replace(/\s/g,""),pass=$("#p").value;if(!/^[a-zA-Z0-9._-]{3,30}$/.test(name)){ $("#error").textContent="নাম ৩-৩০ অক্ষরের ইংরেজি অক্ষর/সংখ্যা দিন।";return;}try{await auth[method](em(name),pass)}catch(e){$("#error").textContent="সমস্যা: "+errText(e)}};
+ $("#signup").onclick=()=>go("createUserWithEmailAndPassword");$("#signin").onclick=()=>go("signInWithEmailAndPassword");
+}
+
+function user(u){
+ const name=u.email.split("@")[0];let T=[],W=[],rate=0,aboutText="",view="home";
+ const earned=()=>T.filter(t=>t.status==="approved").reduce((s,t)=>s+(Number(t.paidAmount)||0),0);
+ const reserved=()=>W.filter(w=>["requested","paid"].includes(w.status)).reduce((s,w)=>s+(Number(w.amount)||0),0);
+ const balance=()=>Math.max(0,earned()-reserved());
+ const draw=()=>{
+  let h=`<div class="top"><h3>👤 ${esc(name)}</h3><div style="display:flex;gap:5px"><button class="g" id="menu">☰ মেনু</button><button class="g" id="logout">বের হন</button></div></div>`;
+  if(view==="menu"){
+   h+=`<div class="card"><div class="stats"><div><h2>${T.filter(t=>t.status==="approved").length}</h2><p>সম্পূর্ণ কাজ</p></div><div><h2>${T.filter(t=>["requested","ready","finished"].includes(t.status)).length}</h2><p>চলমান কাজ</p></div><div><h2>${T.filter(t=>t.status==="rejected").length}</h2><p>রিজেক্ট</p></div></div>
+   <div class="note"><p>মোট আয়</p><div class="money">${money(earned())}</div><p>উত্তোলনযোগ্য ব্যালেন্স</p><div class="money">${money(balance())}</div></div>
+   <button id="withdraw">💸 Withdraw / টাকা তুলুন</button><button class="g" id="history">আয়ের ও Withdraw ইতিহাস</button><button class="g" id="about">আমাদের সম্পর্কে</button><button id="learn">🎓 কাজ শিখুন</button><button class="g" id="back">← ফিরে যান</button></div>`;
+   h+=`<div class="card"><h3>আপনার কাজের অবস্থা</h3>${T.length?T.slice().reverse().map(t=>`<div class="row"><span>কাজ ${t.n||""}</span>${tag(t.status)}<b>${t.status==="approved"?money(t.paidAmount):""}</b></div>`).join(""):"<p>এখনো কোনো কাজ নেই।</p>"}</div>`;
+  }else if(view==="withdraw"){
+   h+=`<div class="card"><h2>💸 টাকা Withdraw</h2><p>আপনার ব্যালেন্স: <b class="money">${money(balance())}</b></p><p>সর্বনিম্ন Withdraw ৫০ টাকা।</p>
+   <label>কত টাকা তুলতে চান?</label><input id="amount" type="number" min="50" step="1" placeholder="যেমন: ১০০">
+   <label>পেমেন্ট পদ্ধতি</label><select id="method"><option value="বিকাশ">বিকাশ</option><option value="নগদ">নগদ</option></select>
+   <label>আপনার বিকাশ/নগদ নম্বর</label><input id="number" inputmode="numeric" placeholder="01XXXXXXXXX">
+   <button class="ok" id="requestWithdraw">টাকা নিন</button><button class="g" id="back">← ফিরে যান</button>
+   <p class="small">অনুরোধ পাঠানোর পর Admin যাচাই করে টাকা পাঠাবেন।</p></div>`;
+  }else if(view==="learn"){
+   h+=`<div class="card"><div class="learn-box"><p style="letter-spacing:2px;color:#c9d6ff">TASK HUB · LEARNING</p><h2 class="learn-title">🎓 কাজ শিখুন</h2><p style="color:#e0e8ff">ভিডিওটি দেখে কাজের নিয়ম ও নির্দেশনা বুঝে নিন।</p></div><video class="learn-video" controls playsinline preload="metadata"><source src="kaj-shikhun.mp4" type="video/mp4">আপনার ব্রাউজার ভিডিও চালাতে পারছে না।</video><p class="small">ভিডিও চালাতে ইন্টারনেট সংযোগ প্রয়োজন হতে পারে।</p><button class="g" id="back">← ফিরে যান</button></div>`;
+  }else if(view==="about"){
+   h+=`<div class="about-hero"><p style="color:#cbd2ff;letter-spacing:2px">TASK HUB</p><h2 style="font-size:27px;margin-top:8px">আমাদের সম্পর্কে</h2><p style="color:#d9eaff">আমাদের প্ল্যাটফর্ম সম্পর্কে জানুন</p></div><div class="card"><div class="about-content">${esc(aboutText||"আমাদের সম্পর্কে লেখা শিগগিরই এখানে প্রকাশ করা হবে।")}</div><button class="g" id="back">← ফিরে যান</button></div>`;
+  }else if(view==="history"){
+   h+=`<div class="card"><h2>আয় ও Withdraw ইতিহাস</h2><h3>কাজের আয়</h3>${T.filter(t=>t.status==="approved").length?T.filter(t=>t.status==="approved").map(t=>`<div class="row"><span>কাজ ${t.n||""}</span><b>${money(t.paidAmount)}</b></div>`).join(""):"<p>এখনো কোনো আয় নেই।</p>"}<h3 style="margin-top:18px">Withdraw অনুরোধ</h3>${W.length?W.slice().reverse().map(w=>`<div class="row"><div><b>${money(w.amount)}</b><p class="small">${esc(w.method)} · ${esc(w.number)}</p></div>${tag(w.status)}</div>`).join(""):"<p>কোনো Withdraw অনুরোধ নেই।</p>"}<button class="g" id="back">← ফিরে যান</button></div>`;
+  }else{
+   h+=`<div class="card"><h2>আপনি কী করতে চান?</h2><div class="note"><p>প্রতিটি কাজের মূল্য</p><div class="money">${money(rate)}</div><p class="small">Admin এই মূল্য নির্ধারণ করেছেন। কাজ Approve হলে আপনার আয় যোগ হবে।</p></div>
+   <div class="note"><p>বর্তমান ব্যালেন্স</p><div class="money">${money(balance())}</div></div>
+   <button id="ask" ${T.some(t=>["requested","ready","finished"].includes(t.status))?"disabled":""}>তথ্য নিন</button><button class="g" id="contact">যোগাযোগ করুন</button></div>`;
+   const cur=T.filter(t=>["requested","ready"].includes(t.status)).slice(-1)[0];
+   if(cur&&cur.status==="requested")h+=`<div class="card"><h3>⏳ অপেক্ষা করুন</h3><p>আপনার অনুরোধ পাঠানো হয়েছে। তথ্য এলে এখানে দেখতে পাবেন।</p></div>`;
+   if(cur&&cur.status==="ready")h+=`<div class="card"><h3>কাজ ${cur.n} এর তথ্য</h3>${(cur.items||[]).map(x=>`<div class="row"><div><span>${esc(x.k)} = </span><b>${esc(x.v)}</b></div><button class="g" style="width:auto" data-copy="${esc(x.v)}">কপি</button></div>`).join("")}<button class="ok" id="done">কাজ শেষ</button></div>`;
+   const fin=T.filter(t=>t.status==="finished").slice(-1)[0];if(fin)h+=`<div class="card"><h3>কাজ ${fin.n} যাচাই চলছে</h3><p>Admin যাচাই করার পর আপনার আয় যোগ হবে।</p></div>`;
+  }
+  app.innerHTML=h;
+  $("#logout").onclick=()=>auth.signOut();$("#menu").onclick=()=>{view="menu";draw()};
+  if($("#back"))$("#back").onclick=()=>{view="home";draw()};
+  if($("#ask"))$("#ask").onclick=async()=>{try{const n=T.length+1;await tasks.add({uid:u.uid,name,n,status:"requested",items:[],t:Date.now()});notify(name+" তথ্য চেয়েছে (কাজ "+n+")","New task request");toast("অনুরোধ পাঠানো হয়েছে");}catch(e){toast(errText(e))}};
+  if($("#contact"))$("#contact").onclick=()=>window.open("https://m.me/"+MSG,"_blank");
+  if($("#done"))$("#done").onclick=async()=>{try{await tasks.doc(curId()).update({status:"finished"});toast("কাজ জমা হয়েছে");}catch(e){toast(errText(e))}};
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="কপি হয়েছে";}catch(e){toast("কপি করা যায়নি") }});
+  if($("#withdraw"))$("#withdraw").onclick=()=>{view="withdraw";draw()};
+  if($("#history"))$("#history").onclick=()=>{view="history";draw()};
+  if($("#about"))$("#about").onclick=()=>{view="about";draw()};
+  if($("#learn"))$("#learn").onclick=()=>{view="learn";draw()};
+  if($("#requestWithdraw"))$("#requestWithdraw").onclick=async()=>{
+   const amount=Number($("#amount").value),method=$("#method").value,number=$("#number").value.trim();
+   if(!Number.isFinite(amount)||amount<50||!Number.isInteger(amount)){toast("কমপক্ষে ৫০ টাকা পূর্ণ সংখ্যায় লিখুন");return;}
+   if(amount>balance()){toast("আপনার ব্যালেন্স যথেষ্ট নয়");return;}
+   if(!/^01[3-9][0-9]{8}$/.test(number)){toast("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন");return;}
+   try{await withdrawals.add({uid:u.uid,name,amount,method,number,status:"requested",t:Date.now()});notify("Withdraw অনুরোধ: "+name+" | "+money(amount)+" | "+method+" | Admin Panel-এ বিস্তারিত দেখুন","Withdraw request");toast("Withdraw অনুরোধ Admin-এর কাছে পাঠানো হয়েছে");view="menu";}catch(e){toast(errText(e))}
+  };
+ };
+ function curId(){return T.filter(t=>t.status==="ready").slice(-1)[0]?.id}
+ unsubscribers.push(tasks.where("uid","==",u.uid).onSnapshot(s=>{T=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));draw()}));
+ unsubscribers.push(withdrawals.where("uid","==",u.uid).onSnapshot(s=>{W=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));draw()}));
+ unsubscribers.push(settings.doc("main").onSnapshot(d=>{rate=d.exists?Number(d.data().taskRate)||0:0;aboutText=d.exists?String(d.data().aboutText||""):"";draw()}));
+}
+
+function admin(){
+ let T=[],W=[],rate=0,aboutText="",query="";
+ const draw=()=>{
+  const list=T.filter(t=>(t.name||"").toLowerCase().includes(query.toLowerCase()));
+  app.innerHTML=`<div class="top"><h2>🛠 Admin Panel</h2><button class="g" id="logout">বের হন</button></div>
+  <div class="card"><h3>⚙️ প্রতি কাজের মূল্য নির্ধারণ</h3><p>Login করার পর সবাই এই মূল্য দেখতে পাবে।</p><input id="rate" type="number" min="0" step="1" value="${rate}" placeholder="প্রতি কাজের টাকা"><button id="saveRate">মূল্য Save করুন</button><p>বর্তমান মূল্য: <b class="money">${money(rate)}</b></p></div>
+  <div class="card"><h3>📝 আমাদের সম্পর্কে — লেখা সম্পাদনা</h3><p>এখানে যা লিখবে, User page-এর মেনুতে “আমাদের সম্পর্কে” অংশে সেটাই দেখাবে।</p><textarea id="aboutText" placeholder="এখানে আমাদের সম্পর্কে লেখা লিখুন...">${esc(aboutText)}</textarea><button id="saveAbout">লেখা Save করুন</button></div>
+  <div class="card"><h3>💸 Withdraw অনুরোধ (${W.filter(w=>w.status==="requested").length})</h3>
+  ${W.filter(w=>w.status==="requested").length?W.filter(w=>w.status==="requested").map(w=>`<div class="note"><b>${esc(w.name)}</b><div class="money">${money(w.amount)}</div><p>পদ্ধতি: ${esc(w.method)}<br>নম্বর: <b>${esc(w.number)}</b></p><button class="ok" data-paid="${w.id}">টাকা পাঠানো হয়েছে (Paid)</button><button class="no" data-wreject="${w.id}">Reject</button></div>`).join(""):"<p>নতুন Withdraw অনুরোধ নেই।</p>"}
+  <h3 style="margin-top:15px">আগের Withdraw</h3>${W.filter(w=>w.status!=="requested").map(w=>`<div class="row"><span>${esc(w.name)} · ${money(w.amount)}</span>${tag(w.status)}</div>`).join("")}</div>
+  <div class="card"><h3>📋 কাজের অনুরোধ ও যাচাই</h3><input id="search" placeholder="নাম দিয়ে খুঁজুন" value="${esc(query)}">
+  ${list.length?list.map(t=>`<div class="note"><div class="top"><b>${esc(t.name)} · কাজ ${t.n||""}</b>${tag(t.status)}</div>
+   ${t.status==="requested"?(["কাজের নাম","কাজের কোড","কাজের নির্দেশনা","রেফারেন্স তথ্য","জমা দেওয়ার সময়"].map((l,i)=>`<input id="f_${t.id}_${i}" placeholder="${l}">`).join("")+`<p class="small danger">কোনো Password, OTP বা ব্যক্তিগত গোপন তথ্য চাইবেন না।</p><button data-send="${t.id}">তথ্য পাঠান</button>`):""}
+   ${t.items?.length? t.items.map(x=>`<div class="row"><span>${esc(x.k)}</span><b>${esc(x.v)}</b></div>`).join(""):""}
+   ${t.status==="finished"?`<label>এই কাজের জন্য কত টাকা দেবেন?</label><input id="pay_${t.id}" type="number" min="0" step="1" value="${rate}" placeholder="টাকার পরিমাণ"><button class="ok" data-approve="${t.id}">Accept / টাকা যোগ করুন</button><button class="no" data-reject="${t.id}">Reject</button>`:""}
+   ${t.status==="approved"?`<p>ব্যবহারকারী পেয়েছে: <b>${money(t.paidAmount)}</b></p>`:""}
+  </div>`).join(""):"<p>কোনো কাজ পাওয়া যায়নি।</p>"}</div>`;
+  $("#logout").onclick=()=>auth.signOut();
+  $("#saveAbout").onclick=async()=>{const value=$("#aboutText").value;try{await settings.doc("main").set({aboutText:value,aboutUpdatedAt:Date.now()},{merge:true});aboutText=value;toast("আমাদের সম্পর্কে লেখা Save হয়েছে");}catch(e){toast(errText(e))}};
+  $("#saveRate").onclick=async()=>{const n=Number($("#rate").value);if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){toast("শূন্য বা তার বেশি পূর্ণ সংখ্যা দিন");return;}try{await settings.doc("main").set({taskRate:n,updatedAt:Date.now()},{merge:true});toast("প্রতি কাজের মূল্য Save হয়েছে");}catch(e){toast(errText(e))}};
+  $("#search").oninput=e=>{query=e.target.value;const pos=query.length;draw();$("#search").focus();$("#search").setSelectionRange(pos,pos)};
+  document.querySelectorAll("[data-send]").forEach(b=>b.onclick=async()=>{const id=b.dataset.send;const labels=["কাজের নাম","কাজের কোড","কাজের নির্দেশনা","রেফারেন্স তথ্য","জমা দেওয়ার সময়"];const items=labels.map((k,i)=>({k,v:$("#f_"+id+"_"+i).value.trim()}));if(items.some(x=>!x.v)){toast("সব তথ্য পূরণ করুন");return;}try{await tasks.doc(id).update({status:"ready",items});toast("তথ্য পাঠানো হয়েছে");}catch(e){toast(errText(e))}});
+  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const id=b.dataset.approve,n=Number($("#pay_"+id).value);if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){toast("টাকার পরিমাণ সঠিকভাবে লিখুন");return;}try{await tasks.doc(id).update({status:"approved",paidAmount:n,approvedAt:Date.now()});toast("কাজ Accept হয়েছে এবং আয় যোগ হয়েছে");}catch(e){toast(errText(e))}});
+  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.reject).update({status:"rejected"});toast("কাজ Reject হয়েছে");}catch(e){toast(errText(e))}});
+  document.querySelectorAll("[data-paid]").forEach(b=>b.onclick=async()=>{if(!confirm("আপনি কি সত্যিই এই ব্যবহারকারীকে টাকা পাঠিয়েছেন?"))return;try{await withdrawals.doc(b.dataset.paid).update({status:"paid",paidAt:Date.now()});toast("Withdraw Paid করা হয়েছে");}catch(e){toast(errText(e))}});
+  document.querySelectorAll("[data-wreject]").forEach(b=>b.onclick=async()=>{try{await withdrawals.doc(b.dataset.wreject).update({status:"rejected",rejectedAt:Date.now()});toast("Withdraw Reject হয়েছে");}catch(e){toast(errText(e))}});
+ };
+ unsubscribers.push(tasks.onSnapshot(s=>{T=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
+ unsubscribers.push(withdrawals.onSnapshot(s=>{W=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
+ unsubscribers.push(settings.doc("main").onSnapshot(d=>{rate=d.exists?Number(d.data().taskRate)||0:0;aboutText=d.exists?String(d.data().aboutText||""):"";draw()}));
+}
+</script></body></html>
