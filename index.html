@@ -13,6 +13,59 @@ body{background:linear-gradient(135deg,#0f1020,#1a1040,#0b2a3f);background-size:
 button{border:0;border-radius:13px;padding:13px 16px;font-size:16px;color:#fff;background:linear-gradient(90deg,var(--a),var(--b));cursor:pointer;width:100%;margin:6px 0}
 button:disabled{opacity:.45;cursor:not-allowed}button.g{background:#30345f}button.ok{background:var(--ok)}button.no{background:var(--no)}input,select{width:100%;padding:13px;margin:7px 0;border-radius:11px;border:1px solid #454a7d;background:#12132b;color:var(--t);font-size:16px}
 p{color:var(--m);margin:7px 0;line-height:1.5}h2,h3{margin-bottom:9px}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top button{width:auto;padding:9px 12px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #34375f}.row span{color:var(--m)}.row b{overflow-wrap:anywhere}.tag{padding:4px 9px;border-radius:20px;font-size:12px;background:#565b80;white-space:nowrap}.requested{background:#b18a20}.finished{background:#b18a20}.approved,.paid{background:#218a52}.rejected{background:#a83450}.stats{display:flex;gap:8px}.stats>div{flex:1;text-align:center;padding:12px 6px;border-radius:13px;background:#12132b}.stats h2{font-size:23px}.money{font-size:28px;font-weight:850;background:linear-gradient(90deg,#7df5bd,#62dcff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 4px 18px #00d4ff22}.note{border:1px solid #555b91;padding:12px;border-radius:12px;margin:10px 0;background:#171936}.small{font-size:13px}.danger{color:#ff9aaa}textarea{width:100%;min-height:150px;padding:14px;margin:7px 0;border-radius:13px;border:1px solid #555b91;background:#12132b;color:var(--t);font-size:16px;resize:vertical;line-height:1.6}.about-hero{position:relative;overflow:hidden;border:1px solid #6265a5;background:radial-gradient(circle at 15% 15%,#735cff88,transparent 38%),radial-gradient(circle at 90% 85%,#00d4ff55,transparent 40%),linear-gradient(145deg,#25204e,#111a38 65%,#102d43);padding:24px;border-radius:20px;min-height:210px;box-shadow:0 12px 34px #0007}.about-hero:after{content:"✦";position:absolute;right:22px;top:10px;font-size:82px;color:#ffffff18}.about-content{white-space:pre-wrap;line-height:1.8;color:#e8eaff;font-size:15px;overflow-wrap:anywhere;min-height:70px}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:linear-gradient(110deg,#6b4eff,#087fba,#13a875);color:#fff;padding:14px 20px;border:1px solid #ffffff55;border-radius:16px;z-index:100;max-width:92%;width:max-content;text-align:center;font-weight:700;box-shadow:0 12px 35px #0009;animation:toastIn .28s ease-out}#toast.bad{background:linear-gradient(110deg,#d93663,#a12c75)}#toast.info{background:linear-gradient(110deg,#365eea,#078eaa)}@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}.learn-box{border:1px solid #5d7cff88;background:linear-gradient(145deg,#34266b,#153c58);padding:16px;border-radius:18px;margin:12px 0}.learn-video{display:block;width:100%;max-height:70vh;background:#050712;border-radius:14px;margin:14px 0}.learn-title{background:linear-gradient(90deg,#a99aff,#63e6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* TaskHub refined professional UI */
+:root{--a:#5b7cfa;--b:#22d3ee;--panel:#111b34;--line:#ffffff18}
+body{background:radial-gradient(ellipse at 12% 0%,#243c72 0,transparent 36%),radial-gradient(ellipse at 100% 80%,#073e56 0,transparent 38%),linear-gradient(145deg,#070d1d,#101a31 58%,#091827);background-attachment:fixed}
+.wrap{max-width:590px;padding:18px 15px 34px}
+.card{background:linear-gradient(150deg,rgba(27,42,76,.96),rgba(13,25,47,.98));border:1px solid rgba(148,183,255,.17);border-radius:24px;padding:21px;margin:15px 0;box-shadow:0 18px 48px #02081788;backdrop-filter:blur(14px)}
+h2,h3{letter-spacing:.1px}
+p{line-height:1.65}
+button{min-height:48px;border-radius:15px;font-weight:700;letter-spacing:.1px;background:linear-gradient(115deg,#586ff4,#16a9c9);box-shadow:0 7px 18px #08152d88;transition:transform .16s,filter .16s,box-shadow .16s}
+button:active{transform:scale(.985)}
+button.g{background:linear-gradient(120deg,#263858,#31466a);border:1px solid #8ca9db33;box-shadow:none}
+button.ok{background:linear-gradient(110deg,#079b75,#20bd91)}
+button.no,.logout-btn{background:linear-gradient(110deg,#e34260,#b91f4b)!important;color:#fff!important;box-shadow:0 7px 18px #a91e4544}
+input,select,textarea{border:1px solid #50668f;background:rgba(5,13,29,.78);border-radius:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:#51c9ee;box-shadow:0 0 0 3px #22d3ee1c}
+.top{padding:7px 2px 10px}
+.top h2,.top h3{font-weight:800}
+.top button{min-height:42px}
+.login-card{text-align:center;padding:28px 22px 24px;overflow:hidden;position:relative}
+.login-card:before{content:"";position:absolute;inset:0 0 auto;height:170px;background:radial-gradient(ellipse at 50% 0%,#5e79ff44,transparent 72%);pointer-events:none}
+.brand-mark{width:76px;height:76px;margin:0 auto 15px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(140deg,#647bff,#20c8db);box-shadow:0 12px 30px #237dd855;border:1px solid #ffffff55;position:relative}
+.brand-mark svg{width:45px;height:45px}
+.welcome-title{font-size:27px;font-weight:850;letter-spacing:-.6px;color:#f4f7ff;margin-bottom:5px}
+.welcome-sub{font-size:13px;color:#aebfdf;margin:0 0 20px}
+.login-card input{text-align:left}
+.login-card button{margin-top:9px}
+.home-card{padding:22px 19px}
+.home-heading{font-size:22px;font-weight:850;margin-bottom:16px}
+.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.home-actions button{margin:0;min-height:62px;font-size:16px}
+.task-price-line{display:flex;justify-content:flex-end;margin:-3px 0 14px}
+.task-price-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #50d9e855;background:linear-gradient(110deg,#123d4a,#183c59);color:#9ff5ed;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;box-shadow:0 5px 15px #00131c66}
+.menu-card{padding:20px}
+.menu-card>button{margin:7px 0}
+.menu-card .stats{gap:9px;margin-bottom:14px}
+.menu-card .stats>div{background:linear-gradient(145deg,#172b4b,#101b32);border:1px solid #ffffff12;border-radius:16px}
+.menu-card .note{background:linear-gradient(145deg,#17304a,#172342);border:1px solid #5a8acb44;border-radius:17px}
+.row{border-bottom-color:#ffffff13}
+.tag{border:1px solid #ffffff20}
+.learn-box{box-shadow:0 12px 30px #02081766}
+@media(max-width:390px){.home-actions{grid-template-columns:1fr}.home-actions button{min-height:54px}.card{padding:17px}.welcome-title{font-size:24px}}
+
+
+.referral-card{position:relative;overflow:hidden;border:1px solid #46d6c866;background:radial-gradient(circle at 100% 0%,#22d3ee26,transparent 42%),linear-gradient(145deg,#173b50,#17264a 70%,#20204a);padding:19px;border-radius:20px;margin:14px 0;box-shadow:0 12px 28px #02081766}
+.referral-card h3{display:flex;align-items:center;gap:8px;color:#e8fbff;font-size:18px}
+.referral-card .ref-lead{color:#b9d8ed;font-size:13px;margin:5px 0 14px}
+.ref-step{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid #ffffff16}
+.ref-num{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#1e8e9c;color:#eaffff;font-weight:850}
+.ref-step b{color:#f2fbff}.ref-step p{font-size:12px;margin:2px 0 0;color:#b6c9df}
+.ref-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:14px;background:#071d32a8;border:1px solid #42d6ce44}
+.ref-summary strong{font-size:22px;color:#8af4d5}.ref-foot{font-size:12px;color:#a9c6db;margin-top:10px}
+
+.ref-link-box{margin:14px 0;padding:14px;border-radius:14px;background:#101c35;border:1px solid #48d6df55}.ref-link-box input{font-size:12px;color:#dffaff}.ref-link-box button{margin-top:8px}
 </style>
 </head>
 <body><div class="wrap" id="app"></div>
@@ -29,6 +82,7 @@ const NTFY="taskhub-378bb-k7x2q9m4w8"; // ntfy app এ এই topic subscribe �
 firebase.initializeApp(CFG);
 const auth=firebase.auth(),db=firebase.firestore(),tasks=db.collection("tasks");
 const withdrawals=db.collection("withdrawals"),settings=db.collection("settings");
+const profiles=db.collection("profiles"),referralBonuses=db.collection("referralBonuses"),referralStats=db.collection("referralStats");
 const $=s=>document.querySelector(s),app=$("#app");
 const em=u=>u.toLowerCase()+"@tasks.app";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -43,43 +97,57 @@ function clearSubs(){unsubscribers.forEach(f=>{try{f()}catch(e){}});unsubscriber
 auth.onAuthStateChanged(u=>{clearSubs();if(!u)login();else if(u.email===ADMIN)admin();else user(u)});
 
 function login(){
- app.innerHTML=`<div class="card"><h2>স্বাগতম 👋</h2><p>নাম ও Password দিয়ে Account খুলুন অথবা Login করুন।</p>
- <input id="u" placeholder="নাম (ইংরেজি অক্ষর/সংখ্যা)" autocomplete="username">
- <input id="p" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
- <button id="signup">Account খুলুন</button><button class="g" id="signin">Login</button><p id="error"></p></div>`;
+ app.innerHTML=`<div class="card login-card">
+ <div class="brand-mark" aria-label="TaskHub logo"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13 8h15l8 8v22H13a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z" stroke="white" stroke-width="2.8" stroke-linejoin="round"/><path d="M27 8v9h9M16 25l5 5 11-11" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <div class="welcome-title">Welcome to TaskHub</div><p class="welcome-sub">আপনার কাজের স্মার্ট প্ল্যাটফর্মে স্বাগতম</p>
+ <input id="u" placeholder="Name" autocomplete="username">
+ <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+ <button id="signup">Register</button><button class="g" id="signin">Login</button><p id="error"></p></div>`;
  const go=async method=>{const name=$("#u").value.trim().replace(/\s/g,""),pass=$("#p").value;if(!/^[a-zA-Z0-9._-]{3,30}$/.test(name)){ $("#error").textContent="নাম ৩-৩০ অক্ষরের ইংরেজি অক্ষর/সংখ্যা দিন।";return;}try{await auth[method](em(name),pass)}catch(e){$("#error").textContent="সমস্যা: "+errText(e)}};
  $("#signup").onclick=()=>go("createUserWithEmailAndPassword");$("#signin").onclick=()=>go("signInWithEmailAndPassword");
 }
 
 function user(u){
- const name=u.email.split("@")[0];let T=[],W=[],rate=0,aboutText="",view="home";
+ const name=u.email.split("@")[0];let T=[],W=[],B=[],profile=null,rate=0,aboutText="",view="home";
  const earned=()=>T.filter(t=>t.status==="approved").reduce((s,t)=>s+(Number(t.paidAmount)||0),0);
+ const referralEarned=()=>B.reduce((s,b)=>s+(Number(b.amount)||0),0);
+ const totalEarned=()=>earned()+referralEarned();
  const reserved=()=>W.filter(w=>["requested","paid"].includes(w.status)).reduce((s,w)=>s+(Number(w.amount)||0),0);
- const balance=()=>Math.max(0,earned()-reserved());
+ const balance=()=>Math.max(0,totalEarned()-reserved());
  const draw=()=>{
-  let h=`<div class="top"><h3>👤 ${esc(name)}</h3><div style="display:flex;gap:5px"><button class="g" id="menu">☰ মেনু</button><button class="g" id="logout">বের হন</button></div></div>`;
+  let h=`<div class="top"><h3>👤 ${esc(name)}</h3><div style="display:flex;gap:5px"><button class="g" id="menu">☰ Menu</button><button class="logout-btn" id="logout">Logout</button></div></div>`;
   if(view==="menu"){
-   h+=`<div class="card"><div class="stats"><div><h2>${T.filter(t=>t.status==="approved").length}</h2><p>সম্পূর্ণ কাজ</p></div><div><h2>${T.filter(t=>["requested","ready","finished"].includes(t.status)).length}</h2><p>চলমান কাজ</p></div><div><h2>${T.filter(t=>t.status==="rejected").length}</h2><p>রিজেক্ট</p></div></div>
-   <div class="note"><p>মোট আয়</p><div class="money">${money(earned())}</div><p>উত্তোলনযোগ্য ব্যালেন্স</p><div class="money">${money(balance())}</div></div>
-   <button id="withdraw">💸 Withdraw / টাকা তুলুন</button><button class="g" id="history">আয়ের ও Withdraw ইতিহাস</button><button class="g" id="about">আমাদের সম্পর্কে</button><button id="learn">🎓 কাজ শিখুন</button><button class="g" id="back">← ফিরে যান</button></div>`;
+   h+=`<div class="card menu-card"><div class="stats"><div><h2>${T.filter(t=>t.status==="approved").length}</h2><p>সম্পূর্ণ কাজ</p></div><div><h2>${T.filter(t=>["requested","ready","finished"].includes(t.status)).length}</h2><p>চলমান কাজ</p></div><div><h2>${T.filter(t=>t.status==="rejected").length}</h2><p>রিজেক্ট</p></div></div>
+   <div class="note"><p>মোট আয় (কাজ + রেফারেল)</p><div class="money">${money(totalEarned())}</div><p>উত্তোলনযোগ্য ব্যালেন্স</p><div class="money">${money(balance())}</div></div>
+   <button id="withdraw">💸 Withdraw / টাকা তুলুন</button><button class="g" id="history">আয়ের ও Withdraw ইতিহাস</button><button class="g" id="about">আমাদের সম্পর্কে</button><button id="learn">🎓 কাজ শিখুন</button><button class="g" id="back">← Back</button></div>`;
+   h+=`<div class="referral-card"><h3>🎁 রেফারেল বোনাসের নিয়ম</h3><p class="ref-lead">বন্ধুকে TaskHub-এ আমন্ত্রণ জানান এবং তার সফল কাজ থেকে বোনাস পান।</p>
+   <div class="ref-step"><span class="ref-num">১</span><div><b>যত খুশি রেফার করুন</b><p>আপনি চাইলে আনলিমিটেড সংখ্যক বন্ধুকে আমন্ত্রণ জানাতে পারবেন।</p></div></div>
+   <div class="ref-step"><span class="ref-num">২</span><div><b>বন্ধু আপনার লিংক দিয়ে অ্যাকাউন্ট খুলবে</b><p>রেফারেল লিংক ব্যবহার করেই নতুন অ্যাকাউন্ট তৈরি করতে হবে।</p></div></div>
+   <div class="ref-step"><span class="ref-num">৩</span><div><b>প্রতি সফল কাজে ৳৫ বোনাস</b><p>বন্ধুর কাজ Admin Accepted করলেই আপনার ব্যালেন্সে ৳৫ যোগ হবে।</p></div></div>
+   <div class="ref-step"><span class="ref-num">৪</span><div><b>প্রতি বন্ধুর প্রথম ৫টি কাজই গণনা হবে</b><p>একজন বন্ধুর ৫টি Accepted কাজের পর তার কাছ থেকে আর রেফারেল বোনাস পাবেন না।</p></div></div>
+   <div class="ref-summary"><div><p class="small">প্রতি বন্ধুর কাছ থেকে সর্বোচ্চ</p><b>৫টি কাজ × ৳৫</b></div><strong>৳২৫</strong></div>
+   <p class="ref-foot">মনে রাখবেন: কাজ Reject হলে বোনাস হবে না। একই কাজের জন্য একবারের বেশি বোনাস দেওয়া হবে না।</p>
+   <div class="ref-link-box"><p><b>আপনার ব্যক্তিগত রেফারেল লিংক</b></p><input id="myReferralLink" readonly value="${esc(referralLink())}" aria-label="রেফারেল লিংক"><button id="copyReferral">🔗 লিংক কপি করুন</button><p class="small">আপনার লিংক দিয়ে নতুন কেউ অ্যাকাউন্ট খুললে তার প্রথম ৫টি Accepted কাজ পর্যন্ত বোনাস পাবেন।</p></div>
+   <div class="ref-summary"><div><p class="small">এ পর্যন্ত রেফারেল বোনাস</p><b>${B.length}টি সফল কাজ</b></div><strong>${money(referralEarned())}</strong></div>
+   </div>`;
    h+=`<div class="card"><h3>আপনার কাজের অবস্থা</h3>${T.length?T.slice().reverse().map(t=>`<div class="row"><span>কাজ ${t.n||""}</span>${tag(t.status)}<b>${t.status==="approved"?money(t.paidAmount):""}</b></div>`).join(""):"<p>এখনো কোনো কাজ নেই।</p>"}</div>`;
   }else if(view==="withdraw"){
    h+=`<div class="card"><h2>💸 টাকা Withdraw</h2><p>আপনার ব্যালেন্স: <b class="money">${money(balance())}</b></p><p>সর্বনিম্ন Withdraw ৫০ টাকা।</p>
    <label>কত টাকা তুলতে চান?</label><input id="amount" type="number" min="50" step="1" placeholder="যেমন: ১০০">
    <label>পেমেন্ট পদ্ধতি</label><select id="method"><option value="বিকাশ">বিকাশ</option><option value="নগদ">নগদ</option></select>
    <label>আপনার বিকাশ/নগদ নম্বর</label><input id="number" inputmode="numeric" placeholder="01XXXXXXXXX">
-   <button class="ok" id="requestWithdraw">টাকা নিন</button><button class="g" id="back">← ফিরে যান</button>
+   <button class="ok" id="requestWithdraw">টাকা নিন</button><button class="g" id="back">← Back</button>
    <p class="small">অনুরোধ পাঠানোর পর Admin যাচাই করে টাকা পাঠাবেন।</p></div>`;
   }else if(view==="learn"){
-   h+=`<div class="card"><div class="learn-box"><p style="letter-spacing:2px;color:#c9d6ff">TASK HUB · LEARNING</p><h2 class="learn-title">🎓 কাজ শিখুন</h2><p style="color:#e0e8ff">ভিডিওটি দেখে কাজের নিয়ম ও নির্দেশনা বুঝে নিন।</p></div><video class="learn-video" controls playsinline preload="metadata"><source src="kaj-shikhun.mp4" type="video/mp4">আপনার ব্রাউজার ভিডিও চালাতে পারছে না।</video><p class="small">ভিডিও চালাতে ইন্টারনেট সংযোগ প্রয়োজন হতে পারে।</p><button class="g" id="back">← ফিরে যান</button></div>`;
+   h+=`<div class="card"><div class="learn-box"><p style="letter-spacing:2px;color:#c9d6ff">TASK HUB · LEARNING</p><h2 class="learn-title">🎓 কাজ শিখুন</h2><p style="color:#e0e8ff">ভিডিওটি দেখে কাজের নিয়ম ও নির্দেশনা বুঝে নিন।</p></div><video class="learn-video" controls playsinline preload="metadata"><source src="kaj-shikhun.mp4" type="video/mp4">আপনার ব্রাউজার ভিডিও চালাতে পারছে না।</video><p class="small">ভিডিও চালাতে ইন্টারনেট সংযোগ প্রয়োজন হতে পারে।</p><button class="g" id="back">← Back</button></div>`;
   }else if(view==="about"){
-   h+=`<div class="about-hero"><p style="color:#cbd2ff;letter-spacing:2px">TASK HUB</p><h2 style="font-size:27px;margin-top:8px">আমাদের সম্পর্কে</h2><p style="color:#d9eaff">আমাদের প্ল্যাটফর্ম সম্পর্কে জানুন</p></div><div class="card"><div class="about-content">${esc(aboutText||"আমাদের সম্পর্কে লেখা শিগগিরই এখানে প্রকাশ করা হবে।")}</div><button class="g" id="back">← ফিরে যান</button></div>`;
+   h+=`<div class="about-hero"><p style="color:#cbd2ff;letter-spacing:2px">TASK HUB</p><h2 style="font-size:27px;margin-top:8px">আমাদের সম্পর্কে</h2><p style="color:#d9eaff">আমাদের প্ল্যাটফর্ম সম্পর্কে জানুন</p></div><div class="card"><div class="about-content">${esc(aboutText||"আমাদের সম্পর্কে লেখা শিগগিরই এখানে প্রকাশ করা হবে।")}</div><button class="g" id="back">← Back</button></div>`;
   }else if(view==="history"){
-   h+=`<div class="card"><h2>আয় ও Withdraw ইতিহাস</h2><h3>কাজের আয়</h3>${T.filter(t=>t.status==="approved").length?T.filter(t=>t.status==="approved").map(t=>`<div class="row"><span>কাজ ${t.n||""}</span><b>${money(t.paidAmount)}</b></div>`).join(""):"<p>এখনো কোনো আয় নেই।</p>"}<h3 style="margin-top:18px">Withdraw অনুরোধ</h3>${W.length?W.slice().reverse().map(w=>`<div class="row"><div><b>${money(w.amount)}</b><p class="small">${esc(w.method)} · ${esc(w.number)}</p></div>${tag(w.status)}</div>`).join(""):"<p>কোনো Withdraw অনুরোধ নেই।</p>"}<button class="g" id="back">← ফিরে যান</button></div>`;
+   h+=`<div class="card"><h2>আয় ও Withdraw ইতিহাস</h2><h3>কাজের আয়</h3>${T.filter(t=>t.status==="approved").length?T.filter(t=>t.status==="approved").map(t=>`<div class="row"><span>কাজ ${t.n||""}</span><b>${money(t.paidAmount)}</b></div>`).join(""):"<p>এখনো কোনো আয় নেই।</p>"}<h3 style="margin-top:18px">রেফারেল বোনাস</h3>${B.length?B.slice().reverse().map(b=>`<div class="row"><span>বন্ধুর সফল কাজ</span><b>${money(b.amount)}</b></div>`).join(""):"<p>এখনো কোনো রেফারেল বোনাস নেই।</p>"}<h3 style="margin-top:18px">Withdraw অনুরোধ</h3>${W.length?W.slice().reverse().map(w=>`<div class="row"><div><b>${money(w.amount)}</b><p class="small">${esc(w.method)} · ${esc(w.number)}</p></div>${tag(w.status)}</div>`).join(""):"<p>কোনো Withdraw অনুরোধ নেই।</p>"}<button class="g" id="back">← Back</button></div>`;
   }else{
-   h+=`<div class="card"><h2>আপনি কী করতে চান?</h2><div class="note"><p>প্রতিটি কাজের মূল্য</p><div class="money">${money(rate)}</div><p class="small">Admin এই মূল্য নির্ধারণ করেছেন। কাজ Approve হলে আপনার আয় যোগ হবে।</p></div>
-   <div class="note"><p>বর্তমান ব্যালেন্স</p><div class="money">${money(balance())}</div></div>
-   <button id="ask" ${T.some(t=>["requested","ready","finished"].includes(t.status))?"disabled":""}>তথ্য নিন</button><button class="g" id="contact">যোগাযোগ করুন</button></div>`;
+   h+=`<div class="card home-card"><h2 class="home-heading">আপনি কী করতে চান?</h2>
+   <div class="task-price-line"><span class="task-price-chip">✦ প্রতিটি কাজ ${money(rate)}</span></div>
+   <div class="home-actions"><button id="ask" ${T.some(t=>["requested","ready","finished"].includes(t.status))?"disabled":""}>✦ তথ্য নিন</button><button class="g" id="contact">✉ যোগাযোগ করুন</button></div></div>`;
    const cur=T.filter(t=>["requested","ready"].includes(t.status)).slice(-1)[0];
    if(cur&&cur.status==="requested")h+=`<div class="card"><h3>⏳ অপেক্ষা করুন</h3><p>আপনার অনুরোধ পাঠানো হয়েছে। তথ্য এলে এখানে দেখতে পাবেন।</p></div>`;
    if(cur&&cur.status==="ready")h+=`<div class="card"><h3>কাজ ${cur.n} এর তথ্য</h3>${(cur.items||[]).map(x=>`<div class="row"><div><span>${esc(x.k)} = </span><b>${esc(x.v)}</b></div><button class="g" style="width:auto" data-copy="${esc(x.v)}">কপি</button></div>`).join("")}<button class="ok" id="done">কাজ শেষ</button></div>`;
@@ -88,6 +156,7 @@ function user(u){
   app.innerHTML=h;
   $("#logout").onclick=()=>auth.signOut();$("#menu").onclick=()=>{view="menu";draw()};
   if($("#back"))$("#back").onclick=()=>{view="home";draw()};
+  if($("#copyReferral"))$("#copyReferral").onclick=async()=>{try{await navigator.clipboard.writeText(referralLink());toast("রেফারেল লিংক কপি হয়েছে");}catch(e){const x=$("#myReferralLink");x.select();try{document.execCommand("copy");toast("রেফারেল লিংক কপি হয়েছে");}catch(_){toast("লিংক কপি করা যায়নি");}}};
   if($("#ask"))$("#ask").onclick=async()=>{try{const n=T.length+1;await tasks.add({uid:u.uid,name,n,status:"requested",items:[],t:Date.now()});notify(name+" তথ্য চেয়েছে (কাজ "+n+")","New task request");toast("অনুরোধ পাঠানো হয়েছে");}catch(e){toast(errText(e))}};
   if($("#contact"))$("#contact").onclick=()=>window.open("https://m.me/"+MSG,"_blank");
   if($("#done"))$("#done").onclick=async()=>{try{await tasks.doc(curId()).update({status:"finished"});toast("কাজ জমা হয়েছে");}catch(e){toast(errText(e))}};
@@ -104,7 +173,20 @@ function user(u){
    try{await withdrawals.add({uid:u.uid,name,amount,method,number,status:"requested",t:Date.now()});notify("Withdraw অনুরোধ: "+name+" | "+money(amount)+" | "+method+" | Admin Panel-এ বিস্তারিত দেখুন","Withdraw request");toast("Withdraw অনুরোধ Admin-এর কাছে পাঠানো হয়েছে");view="menu";}catch(e){toast(errText(e))}
   };
  };
+ function referralLink(){return location.origin+location.pathname+"?ref="+encodeURIComponent(u.uid)}
+ async function createProfileIfMissing(){
+  const ref=profiles.doc(u.uid);const snap=await ref.get();if(snap.exists)return;
+  const params=new URLSearchParams(location.search);const invitedBy=params.get("ref");
+  const created=Date.parse(u.metadata?.creationTime||"");const signed=Date.parse(u.metadata?.lastSignInTime||"");
+  const isFresh=Number.isFinite(created)&&Number.isFinite(signed)&&Math.abs(created-signed)<120000;
+  const data={uid:u.uid,name,referralCode:u.uid,createdAt:Date.now()};
+  if(isFresh&&invitedBy&&invitedBy!==u.uid){const inviter=await profiles.doc(invitedBy).get();if(inviter.exists)data.referredByUid=invitedBy;}
+  await ref.set(data);
+ }
+ createProfileIfMissing().catch(e=>console.warn("Profile setup:",e));
  function curId(){return T.filter(t=>t.status==="ready").slice(-1)[0]?.id}
+ unsubscribers.push(profiles.doc(u.uid).onSnapshot(s=>{profile=s.exists?s.data():null;draw()}));
+ unsubscribers.push(referralBonuses.where("referrerUid","==",u.uid).onSnapshot(s=>{B=s.docs.map(d=>({id:d.id,...d.data()}));draw()}));
  unsubscribers.push(tasks.where("uid","==",u.uid).onSnapshot(s=>{T=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));draw()}));
  unsubscribers.push(withdrawals.where("uid","==",u.uid).onSnapshot(s=>{W=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));draw()}));
  unsubscribers.push(settings.doc("main").onSnapshot(d=>{rate=d.exists?Number(d.data().taskRate)||0:0;aboutText=d.exists?String(d.data().aboutText||""):"";draw()}));
@@ -114,7 +196,7 @@ function admin(){
  let T=[],W=[],rate=0,aboutText="",query="";
  const draw=()=>{
   const list=T.filter(t=>(t.name||"").toLowerCase().includes(query.toLowerCase()));
-  app.innerHTML=`<div class="top"><h2>🛠 Admin Panel</h2><button class="g" id="logout">বের হন</button></div>
+  app.innerHTML=`<div class="top"><h2>🛠 Admin Panel</h2><button class="logout-btn" id="logout">Logout</button></div>
   <div class="card"><h3>⚙️ প্রতি কাজের মূল্য নির্ধারণ</h3><p>Login করার পর সবাই এই মূল্য দেখতে পাবে।</p><input id="rate" type="number" min="0" step="1" value="${rate}" placeholder="প্রতি কাজের টাকা"><button id="saveRate">মূল্য Save করুন</button><p>বর্তমান মূল্য: <b class="money">${money(rate)}</b></p></div>
   <div class="card"><h3>📝 আমাদের সম্পর্কে — লেখা সম্পাদনা</h3><p>এখানে যা লিখবে, User page-এর মেনুতে “আমাদের সম্পর্কে” অংশে সেটাই দেখাবে।</p><textarea id="aboutText" placeholder="এখানে আমাদের সম্পর্কে লেখা লিখুন...">${esc(aboutText)}</textarea><button id="saveAbout">লেখা Save করুন</button></div>
   <div class="card"><h3>💸 Withdraw অনুরোধ (${W.filter(w=>w.status==="requested").length})</h3>
@@ -132,7 +214,18 @@ function admin(){
   $("#saveRate").onclick=async()=>{const n=Number($("#rate").value);if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){toast("শূন্য বা তার বেশি পূর্ণ সংখ্যা দিন");return;}try{await settings.doc("main").set({taskRate:n,updatedAt:Date.now()},{merge:true});toast("প্রতি কাজের মূল্য Save হয়েছে");}catch(e){toast(errText(e))}};
   $("#search").oninput=e=>{query=e.target.value;const pos=query.length;draw();$("#search").focus();$("#search").setSelectionRange(pos,pos)};
   document.querySelectorAll("[data-send]").forEach(b=>b.onclick=async()=>{const id=b.dataset.send;const labels=["কাজের নাম","কাজের কোড","কাজের নির্দেশনা","রেফারেন্স তথ্য","জমা দেওয়ার সময়"];const items=labels.map((k,i)=>({k,v:$("#f_"+id+"_"+i).value.trim()}));if(items.some(x=>!x.v)){toast("সব তথ্য পূরণ করুন");return;}try{await tasks.doc(id).update({status:"ready",items});toast("তথ্য পাঠানো হয়েছে");}catch(e){toast(errText(e))}});
-  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const id=b.dataset.approve,n=Number($("#pay_"+id).value);if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){toast("টাকার পরিমাণ সঠিকভাবে লিখুন");return;}try{await tasks.doc(id).update({status:"approved",paidAmount:n,approvedAt:Date.now()});toast("কাজ Accept হয়েছে এবং আয় যোগ হয়েছে");}catch(e){toast(errText(e))}});
+  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const id=b.dataset.approve,n=Number($("#pay_"+id).value);if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){toast("টাকার পরিমাণ সঠিকভাবে লিখুন");return;}try{
+   const taskRef=tasks.doc(id),now=Date.now();
+   await db.runTransaction(async tx=>{
+    const taskSnap=await tx.get(taskRef);if(!taskSnap.exists||taskSnap.data().status!=="finished")throw new Error("এই কাজটি আর Accept করার অবস্থায় নেই");
+    const taskData=taskSnap.data();const referredProfileRef=profiles.doc(taskData.uid);const referredProfileSnap=await tx.get(referredProfileRef);
+    let referrerUid=referredProfileSnap.exists?referredProfileSnap.data().referredByUid:null;
+    let statsSnap=null,bonusSnap=null,statsRef=null,bonusRef=null;
+    if(referrerUid&&referrerUid!==taskData.uid){statsRef=referralStats.doc(taskData.uid);bonusRef=referralBonuses.doc(id);statsSnap=await tx.get(statsRef);bonusSnap=await tx.get(bonusRef);}
+    tx.update(taskRef,{status:"approved",paidAmount:n,approvedAt:now});
+    if(referrerUid&&referrerUid!==taskData.uid&&statsSnap&&!bonusSnap.exists){const count=Number(statsSnap.exists?statsSnap.data().acceptedCount:0)||0;if(count<5){tx.set(bonusRef,{taskId:id,referrerUid,referredUid:taskData.uid,amount:5,createdAt:now});tx.set(statsRef,{referredUid:taskData.uid,acceptedCount:count+1,updatedAt:now},{merge:true});}}
+   });toast("কাজ Accept হয়েছে। প্রযোজ্য রেফারেল বোনাসও যোগ হয়েছে।");
+  }catch(e){toast(errText(e))}});
   document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.reject).update({status:"rejected"});toast("কাজ Reject হয়েছে");}catch(e){toast(errText(e))}});
   document.querySelectorAll("[data-paid]").forEach(b=>b.onclick=async()=>{if(!confirm("আপনি কি সত্যিই এই ব্যবহারকারীকে টাকা পাঠিয়েছেন?"))return;try{await withdrawals.doc(b.dataset.paid).update({status:"paid",paidAt:Date.now()});toast("Withdraw Paid করা হয়েছে");}catch(e){toast(errText(e))}});
   document.querySelectorAll("[data-wreject]").forEach(b=>b.onclick=async()=>{try{await withdrawals.doc(b.dataset.wreject).update({status:"rejected",rejectedAt:Date.now()});toast("Withdraw Reject হয়েছে");}catch(e){toast(errText(e))}});
