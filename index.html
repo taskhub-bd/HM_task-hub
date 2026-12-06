@@ -73,6 +73,35 @@ input:focus,select:focus,textarea:focus{border-color:#51c9ee;box-shadow:0 0 0 3p
 .bubble.me{align-self:flex-end;background:linear-gradient(110deg,#586ff4,#16a9c9);border-bottom-right-radius:4px}
 .bubble.them{align-self:flex-start;background:#2a3d63;border-bottom-left-radius:4px}
 .phone-card{border:1px solid #f1c40f99;background:linear-gradient(145deg,#3a3320,#1b2a44)}
+.pend-btn{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(115deg,#7c5cff,#d9a400)!important;border:1px solid #ffffff40;box-shadow:0 8px 22px #7c5cff55;font-size:17px}
+.pend-count{min-width:34px;height:34px;padding:0 10px;border-radius:999px;background:#fff;color:#4a2fbf;font-weight:900;display:grid;place-items:center}
+.pend-item.seen{border-color:#2ecc71;background:linear-gradient(145deg,#12332a,#171936)}
+.top .tick-btn{width:40px;min-height:40px;height:40px;padding:0;border-radius:12px;background:transparent!important;border:2px solid #8ca9db;box-shadow:none;font-size:22px;line-height:1}
+.top .tick-btn.on{background:var(--ok)!important;border-color:var(--ok)}
+.pend-folder{border-radius:22px;padding:14px;margin:16px 0;border:1px solid #8ca9db33;background:linear-gradient(150deg,#1b2650,#0e1a36)}
+.pend-folder.done{border-color:#2ecc7199;background:linear-gradient(150deg,#12382d,#0e1c34)}
+.pend-folder h3{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px;margin-bottom:6px}
+.pcard{border:1px solid #ffffff22;border-radius:20px;padding:14px;margin:12px 0;background:linear-gradient(145deg,#262d5c,#151a38);box-shadow:0 12px 26px #0007}
+.pcard.seen{border-color:#2ecc71aa;background:linear-gradient(145deg,#17432f,#141a38)}
+.phead{display:flex;align-items:center;gap:10px}
+.pav{width:44px;height:44px;flex:0 0 44px;border-radius:15px;display:grid;place-items:center;font-weight:900;font-size:19px;background:linear-gradient(135deg,#7c5cff,#22d3ee);box-shadow:0 6px 16px #22d3ee33}
+.pname{flex:1;min-width:0}.pname b{display:block;overflow-wrap:anywhere}.pname span{font-size:12px;color:var(--m)}
+.pseen{width:auto;min-height:40px;padding:0 13px;margin:0;border-radius:999px;font-size:14px;white-space:nowrap;background:transparent!important;border:2px solid #8ca9db;box-shadow:none}
+.pseen.on{background:var(--ok)!important;border-color:var(--ok)}
+.pinfo{border-radius:15px;background:#0a1226b3;padding:2px 12px;margin:12px 0 8px;border:1px solid #ffffff10}
+.pinfo .row:last-child{border-bottom:0}
+.ppay{display:flex;align-items:center;gap:10px;margin-top:12px}
+.ppay label{font-size:13px;color:var(--m);line-height:1.3}
+.ppay input{margin:0;width:110px;flex:0 0 110px;text-align:center;font-weight:800;font-size:19px}
+.pact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pact button{margin:0;min-height:54px;font-size:16px;font-weight:800;border-radius:16px}
+.pact .acc{background:linear-gradient(110deg,#059669,#34d399)!important;box-shadow:0 8px 20px #05966966}
+.pact .rej{background:linear-gradient(110deg,#e11d48,#fb7185)!important;box-shadow:0 8px 20px #e11d4866}
+.req-btn{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(115deg,#0ea5e9,#6366f1)!important;border:1px solid #ffffff40;box-shadow:0 8px 22px #0ea5e955;font-size:17px}
+.req-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff14}
+.req-item:last-of-type{border-bottom:0}
+.req-item .pav{background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+.req-item .pname{flex:1;min-width:0}
 </style>
 </head>
 <body><div class="wrap" id="app"></div>
@@ -219,6 +248,7 @@ function user(u){
 function admin(){
  let T=[],W=[],B=[],P=[],C={},M=[],rate=0,aboutText="",query="",view="home",sel=null,uq="";
  const nav=(v,u=null)=>{view=v;sel=u;draw();window.scrollTo(0,0)};
+ const payVals={};
  const fmtDate=ts=>ts?new Date(ts).toLocaleDateString("en-GB"):"—";
  const userStats=()=>{
   const m={};const get=(uid,name)=>m[uid]||(m[uid]={uid,name:name||"",approved:0,rejected:0,unusable:0,pending:0,taskEarn:0,ref:0,wd:0,created:0,refBy:""});
@@ -239,7 +269,23 @@ function admin(){
  const viewHtml=()=>{
   const U=userStats();
   const back=(to,label)=>`<button class="g" data-nav="${to}">← ${label||"Back"}</button>`;
-  if(view==="menu")return `<div class="card menu-card"><h3>☰ Admin Menu</h3><button class="no" data-nav="rejected">❌ Reject করা কাজ</button><button class="ok" data-nav="accepted">✅ Accept করা কাজ</button><button data-nav="money">💰 মোট দেওয়া টাকা</button><button data-nav="users">👥 Your users</button><button data-nav="chats">💬 Messages${unreadTotal()?" 🔴 ("+unreadTotal()+" নতুন)":""}</button>${back("home")}</div>`;
+  if(view==="menu")return `<div class="card menu-card"><h3>☰ Admin Menu</h3><button class="no" data-nav="rejected">❌ Reject করা কাজ</button><button class="ok" data-nav="accepted">✅ Accept করা কাজ</button><button data-nav="money">💰 মোট দেওয়া টাকা</button><button data-nav="users">👥 Your users</button><button data-nav="chats">💬 Messages${unreadTotal()?" 🔴 ("+unreadTotal()+" নতুন)":""}</button><button class="pend-btn" data-nav="pending"><span>⏳ Pending Task</span><span class="pend-count">${T.filter(t=>t.status==="finished").length}</span></button><button class="req-btn" data-nav="requests"><span>🙋 তথ্য চেয়েছে (দেওয়া বাকি)</span><span class="pend-count">${T.filter(t=>t.status==="requested").length}</span></button>${back("home")}</div>`;
+  if(view==="pending"){
+   const L=T.filter(t=>t.status==="finished").sort((a,b)=>(a.t||0)-(b.t||0));
+   const unseen=L.filter(t=>!t.adminSeen),seen=L.filter(t=>t.adminSeen);
+   const card=t=>`<div class="pcard ${t.adminSeen?"seen":""}"><div class="phead"><div class="pav">${esc((t.name||"?").charAt(0).toUpperCase())}</div><div class="pname"><b>${esc(t.name)}</b><span>কাজ ${t.n||""} · যাচাই চলছে</span></div><button class="pseen ${t.adminSeen?"on":""}" data-tick="${t.id}" data-val="${t.adminSeen?"0":"1"}">${t.adminSeen?"✔ দেখেছি":"☐ দেখেছি"}</button></div>
+   <div class="pinfo">${(t.items||[]).map(x=>`<div class="row"><span>${esc(x.k)}</span><b>${esc(x.v)}</b></div>`).join("")}</div>
+   <div class="ppay"><label>এই কাজের জন্য<br>কত টাকা দেবেন?</label><input id="pay_${t.id}" data-payin="${t.id}" type="number" min="0" step="1" value="${payVals[t.id]!==undefined?esc(payVals[t.id]):rate}"></div>
+   <div class="pact"><button class="acc" data-approve="${t.id}">✅ Accept</button><button class="rej" data-reject="${t.id}">❌ Reject</button></div></div>`;
+   return `<div class="card"><h2>⏳ Pending Task</h2><p>যাচাই চলছে মোট: <b>${L.length}</b>টি। এখান থেকেই Accept বা Reject করতে পারবেন।</p>
+   <div class="pend-folder"><h3><span>⏳ এখনো দেখিনি</span><span class="pend-count">${unseen.length}</span></h3>${unseen.length?unseen.map(card).join(""):"<p>সবগুলো দেখা হয়ে গেছে 🎉</p>"}</div>
+   <div class="pend-folder done"><h3><span>✔ দেখেছি, Accept/Reject বাকি</span><span class="pend-count">${seen.length}</span></h3>${seen.length?seen.map(card).join(""):"<p>এখনো কোনোটায় টিক দেননি।</p>"}</div>
+   ${back("menu")}</div>`;
+  }
+  if(view==="requests"){
+   const L=T.filter(t=>t.status==="requested").sort((a,b)=>(a.t||0)-(b.t||0));
+   return `<div class="card"><h2>🙋 তথ্য চেয়েছে</h2><p>এই ইউজাররা তথ্য চেয়েছে, কিন্তু আপনি এখনো দেননি: <b>${L.length}</b> জন (পুরনো আগে)</p>${L.length?L.map(t=>`<div class="req-item"><div class="pav">${esc((t.name||"?").charAt(0).toUpperCase())}</div><div class="pname"><b>${esc(t.name)}</b><span>কাজ ${t.n||""} · ${fmtTime(t.t)}</span></div>${tag(t.status)}</div>`).join(""):"<p>এখন কেউ অপেক্ষায় নেই 🎉</p>"}<p class="small">তথ্য পাঠাতে মূল Admin পেজের “কাজের অনুরোধ ও যাচাই” অংশে যান।</p>${back("menu")}</div>`;
+  }
   if(view==="rejected"){
    const L=T.filter(t=>t.status==="rejected").sort((a,b)=>(a.rejectedAt||a.t||0)-(b.rejectedAt||b.t||0)).map((t,i)=>({...t,s:i+1})).reverse();
    return `<div class="card"><h2>❌ Reject করা কাজ</h2><p>মোট: <b>${L.length}</b>টি (নতুন আগে)</p>${L.length?L.map(t=>`<div class="row"><span>${t.s}. ${esc(t.name)} · কাজ ${t.n||""}</span>${tag(t.status)}</div>`).join(""):"<p>এখনো কোনো কাজ Reject করা হয়নি।</p>"}${back("menu")}</div>`;
@@ -278,6 +324,22 @@ function admin(){
   }
   return "";
  };
+ const bindAR=()=>{
+  document.querySelectorAll("[data-payin]").forEach(i=>i.oninput=()=>{payVals[i.dataset.payin]=i.value});
+  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const id=b.dataset.approve,n=Number($("#pay_"+id).value);if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){toast("টাকার পরিমাণ সঠিকভাবে লিখুন");return;}try{
+   const taskRef=tasks.doc(id),now=Date.now();
+   await db.runTransaction(async tx=>{
+    const taskSnap=await tx.get(taskRef);if(!taskSnap.exists||taskSnap.data().status!=="finished")throw new Error("এই কাজটি আর Accept করার অবস্থায় নেই");
+    const taskData=taskSnap.data();const referredProfileRef=profiles.doc(taskData.uid);const referredProfileSnap=await tx.get(referredProfileRef);
+    let referrerUid=referredProfileSnap.exists?referredProfileSnap.data().referredByUid:null;
+    let statsSnap=null,bonusSnap=null,statsRef=null,bonusRef=null;
+    if(referrerUid&&referrerUid!==taskData.uid){statsRef=referralStats.doc(taskData.uid);bonusRef=referralBonuses.doc(id);statsSnap=await tx.get(statsRef);bonusSnap=await tx.get(bonusRef);}
+    tx.update(taskRef,{status:"approved",paidAmount:n,approvedAt:now});
+    if(referrerUid&&referrerUid!==taskData.uid&&statsSnap&&!bonusSnap.exists){const count=Number(statsSnap.exists?statsSnap.data().acceptedCount:0)||0;if(count<5){tx.set(bonusRef,{taskId:id,referrerUid,referredUid:taskData.uid,amount:5,createdAt:now});tx.set(statsRef,{referredUid:taskData.uid,acceptedCount:count+1,updatedAt:now},{merge:true});}}
+   });delete payVals[id];toast("কাজ Accept হয়েছে। প্রযোজ্য রেফারেল বোনাসও যোগ হয়েছে।");
+  }catch(e){toast(errText(e))}});
+  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{if(!confirm("এই কাজটি Reject করবেন?"))return;try{await tasks.doc(b.dataset.reject).update({status:"rejected",rejectedAt:Date.now()});delete payVals[b.dataset.reject];toast("কাজ Reject হয়েছে");}catch(e){toast(errText(e))}});
+ };
  const draw=()=>{
   const list=T.filter(t=>(t.name||"").toLowerCase().includes(query.toLowerCase()));
   const topbar=`<div class="top"><h2>🛠 Admin Panel</h2><div style="display:flex;gap:5px"><button class="g" id="amenu">☰ Menu${unreadTotal()?" 🔴":""}</button><button class="logout-btn" id="logout">Logout</button></div></div>`;
@@ -288,6 +350,8 @@ function admin(){
    document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>nav(b.dataset.nav,b.dataset.uid||null));
    if($("#sendMsg"))$("#sendMsg").onclick=async()=>{const text=$("#msgText").value.trim();if(!text){toast("আগে কিছু লিখুন");return;}if(text.length>1000){toast("বার্তা সর্বোচ্চ ১০০০ অক্ষরের হতে পারবে");return;}try{await messages.add({uid:sel,name:chatName(sel),from:"admin",text,t:Date.now()});$("#msgText").value="";}catch(e){toast(errText(e))}};
    if($("#uq"))$("#uq").oninput=e=>{uq=e.target.value;const pos=uq.length;draw();$("#uq").focus();$("#uq").setSelectionRange(pos,pos)};
+   document.querySelectorAll("[data-tick]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.tick).update({adminSeen:b.dataset.val==="1"})}catch(e){toast(errText(e))}});
+   bindAR();
    return;
   }
   app.innerHTML=topbar+`
