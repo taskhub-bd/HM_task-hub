@@ -67,6 +67,12 @@ input:focus,select:focus,textarea:focus{border-color:#51c9ee;box-shadow:0 0 0 3p
 
 .ref-link-box{margin:14px 0;padding:14px;border-radius:14px;background:#101c35;border:1px solid #48d6df55}.ref-link-box input{font-size:12px;color:#dffaff}.ref-link-box button{margin-top:8px}
 .brand-mark{width:210px;height:auto;margin:0 auto 16px;border-radius:20px;overflow:hidden;display:block;background:#050b1c}.brand-mark img{display:block;width:100%;height:auto}
+.chat-box{max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px;margin:10px 0}
+.bubble{max-width:84%;padding:9px 12px;border-radius:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;color:#fff}
+.bubble small{display:block;font-size:11px;opacity:.65;margin-top:3px}
+.bubble.me{align-self:flex-end;background:linear-gradient(110deg,#586ff4,#16a9c9);border-bottom-right-radius:4px}
+.bubble.them{align-self:flex-start;background:#2a3d63;border-bottom-left-radius:4px}
+.phone-card{border:1px solid #f1c40f99;background:linear-gradient(145deg,#3a3320,#1b2a44)}
 </style>
 </head>
 <body><div class="wrap" id="app"></div>
@@ -82,7 +88,7 @@ const NTFY="taskhub-378bb-k7x2q9m4w8"; // ntfy app এ এই topic subscribe �
 /* ================================= */
 firebase.initializeApp(CFG);
 const auth=firebase.auth(),db=firebase.firestore(),tasks=db.collection("tasks");
-const withdrawals=db.collection("withdrawals"),settings=db.collection("settings");
+const withdrawals=db.collection("withdrawals"),settings=db.collection("settings"),messages=db.collection("messages"),contacts=db.collection("contacts");
 const profiles=db.collection("profiles"),referralBonuses=db.collection("referralBonuses"),referralStats=db.collection("referralStats");
 const $=s=>document.querySelector(s),app=$("#app");
 const em=u=>u.toLowerCase()+"@tasks.app";
@@ -93,6 +99,10 @@ const tag=s=>`<span class="tag ${esc(s)}">${statusText[s]||esc(s||"অজান�
 function toast(t){const old=document.getElementById("toast");if(old)old.remove();const d=document.createElement("div");d.id="toast";d.textContent=t;d.className=/সমস্যা|যায়নি|যথেষ্ট নয়|সঠিক|রিজেক্ট/i.test(t)?"bad":(/অপেক্ষা|যাচাই/i.test(t)?"info":"");document.body.append(d);setTimeout(()=>{if(d.isConnected)d.remove()},3500)}
 function notify(message,title="Task Hub"){fetch("https://ntfy.sh/"+NTFY,{method:"POST",body:message,headers:{Title:title}}).catch(()=>{});}
 function errText(e){return e?.message||e?.code||"আবার চেষ্টা করুন।"}
+const fmtTime=ts=>ts?new Date(ts).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+const keep=()=>{const o={};["#phoneIn","#msgText"].forEach(k=>{const e=$(k);if(e)o[k]={v:e.value,f:document.activeElement===e}});return o};
+const restore=o=>{for(const k in o){const e=$(k);if(e){e.value=o[k].v;if(o[k].f)e.focus()}}};
+const bubbles=(L,mineFrom)=>L.length?L.map(m=>`<div class="bubble ${m.from===mineFrom?"me":"them"}"><div>${esc(m.text)}</div><small>${fmtTime(m.t)}</small></div>`).join(""):"<p>এখনো কোনো বার্তা নেই।</p>";
 let unsubscribers=[];
 function clearSubs(){unsubscribers.forEach(f=>{try{f()}catch(e){}});unsubscribers=[]}
 auth.onAuthStateChanged(u=>{clearSubs();if(!u)login();else if(u.email===ADMIN)admin();else user(u)});
@@ -109,7 +119,10 @@ function login(){
 }
 
 function user(u){
- const name=u.email.split("@")[0];let T=[],W=[],B=[],profile=null,rate=0,aboutText="",view="home";
+ const name=u.email.split("@")[0];let T=[],W=[],B=[],M=[],profile=null,phone=null,phoneLoaded=false,rate=0,aboutText="",view="home";
+ const seenKey="chatSeen_"+u.uid;
+ const markSeen=()=>{try{localStorage.setItem(seenKey,String(Date.now()))}catch(e){}};
+ const hasNew=()=>{const l=M.slice().sort((a,b)=>(a.t||0)-(b.t||0)).pop();let seen=0;try{seen=Number(localStorage.getItem(seenKey))||0}catch(e){}return !!l&&l.from==="admin"&&l.t>seen};
  const earned=()=>T.filter(t=>t.status==="approved").reduce((s,t)=>s+(Number(t.paidAmount)||0),0);
  const referralEarned=()=>B.reduce((s,b)=>s+(Number(b.amount)||0),0);
  const totalEarned=()=>earned()+referralEarned();
@@ -117,6 +130,7 @@ function user(u){
  const balance=()=>Math.max(0,totalEarned()-reserved());
  const draw=()=>{
   let h=`<div class="top"><h3>👤 ${esc(name)}</h3><div style="display:flex;gap:5px"><button class="g" id="menu">☰ Menu</button><button class="logout-btn" id="logout">Logout</button></div></div>`;
+  if(phoneLoaded&&!phone&&(view==="home"||view==="menu"))h+=`<div class="card phone-card"><h3>🔒 আপনার Account Safe রাখুন</h3><p>আপনার account নিরাপদ রাখার জন্য এখনই আপনার মোবাইল নম্বর add করুন।</p><input id="phoneIn" inputmode="numeric" placeholder="01XXXXXXXXX"><button class="ok" id="savePhone">নম্বর Save করুন</button></div>`;
   if(view==="menu"){
    h+=`<div class="card menu-card"><div class="stats"><div><h2>${T.filter(t=>t.status==="approved").length}</h2><p>সম্পূর্ণ কাজ</p></div><div><h2>${T.filter(t=>["requested","ready","finished"].includes(t.status)).length}</h2><p>চলমান কাজ</p></div><div><h2>${T.filter(t=>t.status==="rejected").length}</h2><p>রিজেক্ট</p></div></div>
    <div class="note"><p>মোট আয় (কাজ + রেফারেল)</p><div class="money">${money(totalEarned())}</div><p>উত্তোলনযোগ্য ব্যালেন্স</p><div class="money">${money(balance())}</div></div>
@@ -132,6 +146,10 @@ function user(u){
    <div class="ref-summary"><div><p class="small">এ পর্যন্ত রেফারেল বোনাস</p><b>${B.length}টি সফল কাজ</b></div><strong>${money(referralEarned())}</strong></div>
    </div>`;
    h+=`<div class="card"><h3>আপনার কাজের অবস্থা</h3>${T.length?T.slice().reverse().map(t=>`<div class="row"><span>কাজ ${t.n||""}</span>${tag(t.status)}<b>${t.status==="approved"?money(t.paidAmount):""}</b></div>`).join(""):"<p>এখনো কোনো কাজ নেই।</p>"}</div>`;
+  }else if(view==="chat"){
+   markSeen();
+   const L=M.slice().sort((a,b)=>(a.t||0)-(b.t||0));
+   h+=`<div class="card"><h2>💬 যোগাযোগ করুন</h2><p class="small">আপনার বার্তা সরাসরি Admin-এর কাছে যাবে। উত্তর এখানেই পাবেন।</p><div class="chat-box" id="chatBox">${bubbles(L,"user")}</div><textarea id="msgText" style="min-height:70px" maxlength="1000" placeholder="আপনার বার্তা লিখুন..."></textarea><button id="sendMsg">✉ পাঠান</button><button class="g" id="back">← Back</button></div>`;
   }else if(view==="withdraw"){
    h+=`<div class="card"><h2>💸 টাকা Withdraw</h2><p>আপনার ব্যালেন্স: <b class="money">${money(balance())}</b></p><p>সর্বনিম্ন Withdraw ৫০ টাকা।</p>
    <label>কত টাকা তুলতে চান?</label><input id="amount" type="number" min="50" step="1" placeholder="যেমন: ১০০">
@@ -148,21 +166,23 @@ function user(u){
   }else{
    h+=`<div class="card home-card"><h2 class="home-heading">আপনি কী করতে চান?</h2>
    <div class="task-price-line"><span class="task-price-chip">✦ প্রতিটি কাজ ${money(rate)}</span></div>
-   <div class="home-actions"><button id="ask" ${T.some(t=>["requested","ready"].includes(t.status))?"disabled":""}>✦ তথ্য নিন</button><button class="g" id="contact">✉ যোগাযোগ করুন</button></div></div>`;
+   <div class="home-actions"><button id="ask" ${T.some(t=>["requested","ready"].includes(t.status))?"disabled":""}>✦ তথ্য নিন</button><button class="g" id="contact">✉ যোগাযোগ করুন${hasNew()?" 🔴":""}</button></div></div>`;
    const cur=T.filter(t=>["requested","ready"].includes(t.status)).slice(-1)[0];
    if(cur&&cur.status==="requested")h+=`<div class="card"><h3>⏳ অপেক্ষা করুন</h3><p>আপনার অনুরোধ পাঠানো হয়েছে। তথ্য এলে এখানে দেখতে পাবেন।</p></div>`;
    if(cur&&cur.status==="ready")h+=`<div class="card"><h3>কাজ ${cur.n} এর তথ্য</h3>${(cur.items||[]).map(x=>`<div class="row"><div><span>${esc(x.k)} = </span><b>${esc(x.v)}</b></div><button class="g" style="width:auto" data-copy="${esc(x.v)}">কপি</button></div>`).join("")}<button class="ok" id="done">কাজ শেষ</button><button class="no" id="notwork">❌ এই কাজটি করবো না</button></div>`;
    const fin=T.filter(t=>t.status==="finished").slice(-1)[0];if(fin)h+=`<div class="card"><h3>কাজ ${fin.n} যাচাই চলছে</h3><p>Admin যাচাই করার পর আপনার আয় যোগ হবে।</p></div>`;
   }
-  app.innerHTML=h;
+  const kept=keep();app.innerHTML=h;restore(kept);const cbx=$("#chatBox");if(cbx)cbx.scrollTop=cbx.scrollHeight;
   $("#logout").onclick=()=>auth.signOut();$("#menu").onclick=()=>{view="menu";draw()};
   if($("#back"))$("#back").onclick=()=>{view="home";draw()};
   if($("#copyReferral"))$("#copyReferral").onclick=async()=>{try{await navigator.clipboard.writeText(referralLink());toast("রেফারেল লিংক কপি হয়েছে");}catch(e){const x=$("#myReferralLink");x.select();try{document.execCommand("copy");toast("রেফারেল লিংক কপি হয়েছে");}catch(_){toast("লিংক কপি করা যায়নি");}}};
   if($("#ask"))$("#ask").onclick=async()=>{try{const n=T.length+1;await tasks.add({uid:u.uid,name,n,status:"requested",items:[],t:Date.now()});notify(name+" তথ্য চেয়েছে (কাজ "+n+")","New task request");toast("অনুরোধ পাঠানো হয়েছে");}catch(e){toast(errText(e))}};
-  if($("#contact"))$("#contact").onclick=()=>window.open("https://m.me/"+MSG,"_blank");
+  if($("#contact"))$("#contact").onclick=()=>{view="chat";draw()};
   if($("#done"))$("#done").onclick=async()=>{try{await tasks.doc(curId()).update({status:"finished"});toast("কাজ জমা হয়েছে");}catch(e){toast(errText(e))}};
   if($("#notwork"))$("#notwork").onclick=async()=>{if(!confirm("এই তথ্য দিয়ে কাজ করা যাচ্ছে না — নিশ্চিত? এরপর আপনি নতুন তথ্য নিতে পারবেন।"))return;try{await tasks.doc(curId()).update({status:"unusable"});toast("ঠিক আছে, এবার নতুন তথ্য নিতে পারবেন");}catch(e){toast(errText(e))}};
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="কপি হয়েছে";}catch(e){toast("কপি করা যায়নি") }});
+  if($("#savePhone"))$("#savePhone").onclick=async()=>{const v=$("#phoneIn").value.trim();if(!/^01[3-9][0-9]{8}$/.test(v)){toast("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন");return;}try{await contacts.doc(u.uid).set({uid:u.uid,name,phone:v,t:Date.now()});toast("নম্বর Save হয়েছে। ধন্যবাদ!");}catch(e){toast(errText(e))}};
+  if($("#sendMsg"))$("#sendMsg").onclick=async()=>{const text=$("#msgText").value.trim();if(!text){toast("আগে কিছু লিখুন");return;}if(text.length>1000){toast("বার্তা সর্বোচ্চ ১০০০ অক্ষরের হতে পারবে");return;}try{await messages.add({uid:u.uid,name,from:"user",text,t:Date.now()});$("#msgText").value="";notify(name+" মেসেজ পাঠিয়েছে","New message");}catch(e){toast(errText(e))}};
   if($("#withdraw"))$("#withdraw").onclick=()=>{view="withdraw";draw()};
   if($("#history"))$("#history").onclick=()=>{view="history";draw()};
   if($("#about"))$("#about").onclick=()=>{view="about";draw()};
@@ -188,6 +208,8 @@ function user(u){
  createProfileIfMissing().catch(e=>console.warn("Profile setup:",e));
  function curId(){return T.filter(t=>t.status==="ready").slice(-1)[0]?.id}
  unsubscribers.push(profiles.doc(u.uid).onSnapshot(s=>{profile=s.exists?s.data():null;draw()}));
+ unsubscribers.push(contacts.doc(u.uid).onSnapshot(s=>{phone=s.exists?(s.data().phone||null):null;phoneLoaded=true;draw()},e=>console.warn("contacts:",e)));
+ unsubscribers.push(messages.where("uid","==",u.uid).onSnapshot(s=>{M=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.warn("messages:",e)));
  unsubscribers.push(referralBonuses.where("referrerUid","==",u.uid).onSnapshot(s=>{B=s.docs.map(d=>({id:d.id,...d.data()}));draw()}));
  unsubscribers.push(tasks.where("uid","==",u.uid).onSnapshot(s=>{T=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));draw()}));
  unsubscribers.push(withdrawals.where("uid","==",u.uid).onSnapshot(s=>{W=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0));draw()}));
@@ -195,10 +217,80 @@ function user(u){
 }
 
 function admin(){
- let T=[],W=[],rate=0,aboutText="",query="";
+ let T=[],W=[],B=[],P=[],C={},M=[],rate=0,aboutText="",query="",view="home",sel=null,uq="";
+ const nav=(v,u=null)=>{view=v;sel=u;draw();window.scrollTo(0,0)};
+ const fmtDate=ts=>ts?new Date(ts).toLocaleDateString("en-GB"):"—";
+ const userStats=()=>{
+  const m={};const get=(uid,name)=>m[uid]||(m[uid]={uid,name:name||"",approved:0,rejected:0,unusable:0,pending:0,taskEarn:0,ref:0,wd:0,created:0,refBy:""});
+  P.forEach(p=>{const x=get(p.uid||p.id,p.name);x.name=p.name||x.name;x.created=p.createdAt||0;x.refBy=p.referredByUid||""});
+  T.forEach(t=>{if(!t.uid)return;const x=get(t.uid,t.name);if(!x.name)x.name=t.name;
+   if(t.status==="approved"){x.approved++;x.taskEarn+=Number(t.paidAmount)||0}
+   else if(t.status==="rejected")x.rejected++;
+   else if(t.status==="unusable")x.unusable++;
+   else if(["requested","ready","finished"].includes(t.status))x.pending++;});
+  B.forEach(b=>{if(b.referrerUid)get(b.referrerUid).ref+=Number(b.amount)||0});
+  W.forEach(w=>{if(w.uid&&["requested","paid"].includes(w.status))get(w.uid,w.name).wd+=Number(w.amount)||0});
+  return Object.values(m).filter(x=>x.name&&x.name.toLowerCase()!=="admin").map(x=>({...x,phone:C[x.uid]||"",earned:x.taskEarn+x.ref,balance:Math.max(0,x.taskEarn+x.ref-x.wd)}));
+ };
+ const threads=()=>{const m={};M.forEach(x=>{(m[x.uid]||(m[x.uid]=[])).push(x)});
+  return Object.keys(m).map(uid=>{const L=m[uid].sort((a,b)=>(a.t||0)-(b.t||0));const la=(L.filter(x=>x.from==="admin").slice(-1)[0]||{}).t||0;const nm=(L.find(x=>x.from==="user")||L[0]).name;return{uid,name:nm,L,last:L[L.length-1],unread:L.filter(x=>x.from==="user"&&x.t>la).length}}).sort((a,b)=>(b.last.t||0)-(a.last.t||0));};
+ const unreadTotal=()=>threads().reduce((a,x)=>a+x.unread,0);
+ const chatName=uid=>{const th=threads().find(x=>x.uid===uid);if(th)return th.name;const x=userStats().find(z=>z.uid===uid);return x?x.name:""};
+ const viewHtml=()=>{
+  const U=userStats();
+  const back=(to,label)=>`<button class="g" data-nav="${to}">← ${label||"Back"}</button>`;
+  if(view==="menu")return `<div class="card menu-card"><h3>☰ Admin Menu</h3><button class="no" data-nav="rejected">❌ Reject করা কাজ</button><button class="ok" data-nav="accepted">✅ Accept করা কাজ</button><button data-nav="money">💰 মোট দেওয়া টাকা</button><button data-nav="users">👥 Your users</button><button data-nav="chats">💬 Messages${unreadTotal()?" 🔴 ("+unreadTotal()+" নতুন)":""}</button>${back("home")}</div>`;
+  if(view==="rejected"){
+   const L=T.filter(t=>t.status==="rejected").sort((a,b)=>(a.rejectedAt||a.t||0)-(b.rejectedAt||b.t||0)).map((t,i)=>({...t,s:i+1})).reverse();
+   return `<div class="card"><h2>❌ Reject করা কাজ</h2><p>মোট: <b>${L.length}</b>টি (নতুন আগে)</p>${L.length?L.map(t=>`<div class="row"><span>${t.s}. ${esc(t.name)} · কাজ ${t.n||""}</span>${tag(t.status)}</div>`).join(""):"<p>এখনো কোনো কাজ Reject করা হয়নি।</p>"}${back("menu")}</div>`;
+  }
+  if(view==="accepted"){
+   const L=T.filter(t=>t.status==="approved").sort((a,b)=>(a.approvedAt||a.t||0)-(b.approvedAt||b.t||0)).map((t,i)=>({...t,s:i+1})).reverse();
+   const tot=L.reduce((a,t)=>a+(Number(t.paidAmount)||0),0);
+   return `<div class="card"><h2>✅ Accept করা কাজ</h2><p>মোট: <b>${L.length}</b>টি · কাজের টাকা: <b>${money(tot)}</b> (নতুন আগে)</p>${L.length?L.map(t=>`<div class="row"><span>${t.s}. ${esc(t.name)} · কাজ ${t.n||""}</span><b>${money(t.paidAmount)}</b></div>`).join(""):"<p>এখনো কোনো কাজ Accept করা হয়নি।</p>"}${back("menu")}</div>`;
+  }
+  if(view==="money"){
+   const task=U.reduce((a,x)=>a+x.taskEarn,0),ref=U.reduce((a,x)=>a+x.ref,0),bal=U.reduce((a,x)=>a+x.balance,0);
+   const paid=W.filter(w=>w.status==="paid").reduce((a,w)=>a+(Number(w.amount)||0),0),wait=W.filter(w=>w.status==="requested").reduce((a,w)=>a+(Number(w.amount)||0),0);
+   return `<div class="card"><h2>💰 মোট হিসাব</h2><div class="note"><p>মোট দেওয়া হয়েছে (কাজ + রেফারেল)</p><div class="money">${money(task+ref)}</div><div class="row"><span>কাজ থেকে</span><b>${money(task)}</b></div><div class="row"><span>রেফারেল বোনাস</span><b>${money(ref)}</b></div></div><div class="note"><p>সব user-এর account-এ এখন মোট ব্যালেন্স</p><div class="money">${money(bal)}</div></div><div class="note"><div class="row"><span>Withdraw করে পাঠানো হয়েছে (Paid)</span><b>${money(paid)}</b></div><div class="row"><span>Withdraw অপেক্ষায়</span><b>${money(wait)}</b></div><div class="row"><span>মোট user</span><b>${U.length} জন</b></div></div>${back("menu")}</div>`;
+  }
+  if(view==="users"){
+   const L=U.filter(x=>x.name.toLowerCase().includes(uq.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name));
+   return `<div class="card"><h2>👥 Your users (${U.length})</h2><input id="uq" placeholder="নাম দিয়ে খুঁজুন" value="${esc(uq)}">${L.length?L.map(x=>`<button class="g" data-nav="user" data-uid="${esc(x.uid)}">👤 ${esc(x.name)} · ✅${x.approved} ❌${x.rejected}</button>`).join(""):"<p>কোনো user পাওয়া যায়নি।</p>"}${back("menu")}</div>`;
+  }
+  if(view==="chats"){
+   const TH=threads();
+   return `<div class="card"><h2>💬 Messages</h2>${TH.length?TH.map(x=>`<button class="g" data-nav="chat" data-uid="${esc(x.uid)}">${x.unread?"🔴 ":""}👤 ${esc(x.name)}${x.unread?" · "+x.unread+" নতুন":""}<br><span class="small">${esc(String(x.last.text||"").slice(0,45))}</span></button>`).join(""):"<p>এখনো কোনো বার্তা আসেনি।</p>"}${back("menu")}</div>`;
+  }
+  if(view==="chat"){
+   const th=threads().find(x=>x.uid===sel);
+   return `<div class="card"><h2>💬 ${esc(chatName(sel))}</h2><div class="chat-box" id="chatBox">${bubbles(th?th.L:[],"admin")}</div><textarea id="msgText" style="min-height:70px" maxlength="1000" placeholder="উত্তর লিখুন..."></textarea><button id="sendMsg">✉ উত্তর পাঠান</button>${back("chats")}</div>`;
+  }
+  if(view==="user"){
+   const x=U.find(z=>z.uid===sel);if(!x)return `<div class="card"><p>User পাওয়া যায়নি।</p>${back("users")}</div>`;
+   const by=x.refBy?(U.find(z=>z.uid===x.refBy)||{}).name||"অজানা":"নেই";
+   const mine=T.filter(t=>t.uid===x.uid).sort((a,b)=>(b.t||0)-(a.t||0));
+   return `<div class="card"><h2>👤 ${esc(x.name)}</h2><div class="note"><div class="row"><span>Account নাম</span><b>${esc(x.name)}</b></div><div class="row"><span>Account খুলেছে</span><b>${fmtDate(x.created)}</b></div><div class="row"><span>📞 ফোন নম্বর</span><b>${x.phone?esc(x.phone):"এখনো দেয়নি"}</b></div><div class="row"><span>যার রেফারে এসেছে</span><b>${esc(by)}</b></div></div>
+   <div class="stats"><div><h2>${x.approved}</h2><p>Accept</p></div><div><h2>${x.rejected}</h2><p>Reject</p></div><div><h2>${x.unusable}</h2><p>করেনি</p></div></div>
+   <div class="note"><div class="row"><span>চলমান কাজ</span><b>${x.pending}টি</b></div><div class="row"><span>মোট আয় (কাজ + রেফারেল)</span><b>${money(x.earned)}</b></div><div class="row"><span>এখনকার ব্যালেন্স</span><b>${money(x.balance)}</b></div></div>
+   <button data-nav="chat" data-uid="${esc(x.uid)}">💬 মেসেজ করুন</button><h3 style="margin-top:14px">কাজের তালিকা</h3>${mine.length?mine.map(t=>`<div class="row"><span>কাজ ${t.n||""}</span>${tag(t.status)}<b>${t.status==="approved"?money(t.paidAmount):""}</b></div>`).join(""):"<p>এখনো কোনো কাজ নেই।</p>"}
+   <p class="small">🔒 Password দেখা যায় না — Firebase এটা নিরাপদে হ্যাশ করে রাখে।</p>${back("users")}</div>`;
+  }
+  return "";
+ };
  const draw=()=>{
   const list=T.filter(t=>(t.name||"").toLowerCase().includes(query.toLowerCase()));
-  app.innerHTML=`<div class="top"><h2>🛠 Admin Panel</h2><button class="logout-btn" id="logout">Logout</button></div>
+  const topbar=`<div class="top"><h2>🛠 Admin Panel</h2><div style="display:flex;gap:5px"><button class="g" id="amenu">☰ Menu${unreadTotal()?" 🔴":""}</button><button class="logout-btn" id="logout">Logout</button></div></div>`;
+  if(view!=="home"){
+   const kept=keep();app.innerHTML=topbar+viewHtml();restore(kept);const cbx=$("#chatBox");if(cbx)cbx.scrollTop=cbx.scrollHeight;
+   $("#logout").onclick=()=>auth.signOut();
+   $("#amenu").onclick=()=>nav(view==="menu"?"home":"menu");
+   document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>nav(b.dataset.nav,b.dataset.uid||null));
+   if($("#sendMsg"))$("#sendMsg").onclick=async()=>{const text=$("#msgText").value.trim();if(!text){toast("আগে কিছু লিখুন");return;}if(text.length>1000){toast("বার্তা সর্বোচ্চ ১০০০ অক্ষরের হতে পারবে");return;}try{await messages.add({uid:sel,name:chatName(sel),from:"admin",text,t:Date.now()});$("#msgText").value="";}catch(e){toast(errText(e))}};
+   if($("#uq"))$("#uq").oninput=e=>{uq=e.target.value;const pos=uq.length;draw();$("#uq").focus();$("#uq").setSelectionRange(pos,pos)};
+   return;
+  }
+  app.innerHTML=topbar+`
   <div class="card"><h3>⚙️ প্রতি কাজের মূল্য নির্ধারণ</h3><p>Login করার পর সবাই এই মূল্য দেখতে পাবে।</p><input id="rate" type="number" min="0" step="1" value="${rate}" placeholder="প্রতি কাজের টাকা"><button id="saveRate">মূল্য Save করুন</button><p>বর্তমান মূল্য: <b class="money">${money(rate)}</b></p></div>
   <div class="card"><h3>📝 আমাদের সম্পর্কে — লেখা সম্পাদনা</h3><p>এখানে যা লিখবে, User page-এর মেনুতে “আমাদের সম্পর্কে” অংশে সেটাই দেখাবে।</p><textarea id="aboutText" placeholder="এখানে আমাদের সম্পর্কে লেখা লিখুন...">${esc(aboutText)}</textarea><button id="saveAbout">লেখা Save করুন</button></div>
   <div class="card"><h3>💸 Withdraw অনুরোধ (${W.filter(w=>w.status==="requested").length})</h3>
@@ -212,6 +304,7 @@ function admin(){
    ${t.status==="approved"?`<p>ব্যবহারকারী পেয়েছে: <b>${money(t.paidAmount)}</b></p>`:""}
   </div>`).join(""):"<p>কোনো কাজ পাওয়া যায়নি।</p>"}</div>`;
   $("#logout").onclick=()=>auth.signOut();
+  $("#amenu").onclick=()=>nav("menu");
   $("#saveAbout").onclick=async()=>{const value=$("#aboutText").value;try{await settings.doc("main").set({aboutText:value,aboutUpdatedAt:Date.now()},{merge:true});aboutText=value;toast("আমাদের সম্পর্কে লেখা Save হয়েছে");}catch(e){toast(errText(e))}};
   $("#saveRate").onclick=async()=>{const n=Number($("#rate").value);if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){toast("শূন্য বা তার বেশি পূর্ণ সংখ্যা দিন");return;}try{await settings.doc("main").set({taskRate:n,updatedAt:Date.now()},{merge:true});toast("প্রতি কাজের মূল্য Save হয়েছে");}catch(e){toast(errText(e))}};
   $("#search").oninput=e=>{query=e.target.value;const pos=query.length;draw();$("#search").focus();$("#search").setSelectionRange(pos,pos)};
@@ -228,10 +321,14 @@ function admin(){
     if(referrerUid&&referrerUid!==taskData.uid&&statsSnap&&!bonusSnap.exists){const count=Number(statsSnap.exists?statsSnap.data().acceptedCount:0)||0;if(count<5){tx.set(bonusRef,{taskId:id,referrerUid,referredUid:taskData.uid,amount:5,createdAt:now});tx.set(statsRef,{referredUid:taskData.uid,acceptedCount:count+1,updatedAt:now},{merge:true});}}
    });toast("কাজ Accept হয়েছে। প্রযোজ্য রেফারেল বোনাসও যোগ হয়েছে।");
   }catch(e){toast(errText(e))}});
-  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.reject).update({status:"rejected"});toast("কাজ Reject হয়েছে");}catch(e){toast(errText(e))}});
+  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.reject).update({status:"rejected",rejectedAt:Date.now()});toast("কাজ Reject হয়েছে");}catch(e){toast(errText(e))}});
   document.querySelectorAll("[data-paid]").forEach(b=>b.onclick=async()=>{if(!confirm("আপনি কি সত্যিই এই ব্যবহারকারীকে টাকা পাঠিয়েছেন?"))return;try{await withdrawals.doc(b.dataset.paid).update({status:"paid",paidAt:Date.now()});toast("Withdraw Paid করা হয়েছে");}catch(e){toast(errText(e))}});
   document.querySelectorAll("[data-wreject]").forEach(b=>b.onclick=async()=>{try{await withdrawals.doc(b.dataset.wreject).update({status:"rejected",rejectedAt:Date.now()});toast("Withdraw Reject হয়েছে");}catch(e){toast(errText(e))}});
  };
+ unsubscribers.push(contacts.onSnapshot(s=>{C={};s.docs.forEach(d=>{C[d.id]=d.data().phone||""});draw()}));
+ unsubscribers.push(messages.onSnapshot(s=>{M=s.docs.map(d=>({id:d.id,...d.data()}));draw()}));
+ unsubscribers.push(referralBonuses.onSnapshot(s=>{B=s.docs.map(d=>({id:d.id,...d.data()}));draw()}));
+ unsubscribers.push(profiles.onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()}));draw()}));
  unsubscribers.push(tasks.onSnapshot(s=>{T=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
  unsubscribers.push(withdrawals.onSnapshot(s=>{W=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
  unsubscribers.push(settings.doc("main").onSnapshot(d=>{rate=d.exists?Number(d.data().taskRate)||0:0;aboutText=d.exists?String(d.data().aboutText||""):"";draw()}));
