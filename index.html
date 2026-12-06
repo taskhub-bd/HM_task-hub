@@ -298,7 +298,7 @@ function admin(){
   <h3 style="margin-top:15px">আগের Withdraw</h3>${W.filter(w=>w.status!=="requested").map(w=>`<div class="row"><span>${esc(w.name)} · ${money(w.amount)}</span>${tag(w.status)}</div>`).join("")}</div>
   <div class="card"><h3>📋 কাজের অনুরোধ ও যাচাই</h3><input id="search" placeholder="নাম দিয়ে খুঁজুন" value="${esc(query)}">
   ${list.length?list.map(t=>`<div class="note"><div class="top"><b>${esc(t.name)} · কাজ ${t.n||""}</b>${tag(t.status)}</div>
-   ${t.status==="requested"?(["কাজের নাম","কাজের কোড","কাজের নির্দেশনা","রেফারেন্স তথ্য","জমা দেওয়ার সময়"].map((l,i)=>`<input id="f_${t.id}_${i}" placeholder="${l}">`).join("")+`<p class="small danger">কোনো Password, OTP বা ব্যক্তিগত গোপন তথ্য চাইবেন না।</p><button data-send="${t.id}">তথ্য পাঠান</button>`):""}
+   ${t.status==="requested"?(["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Dath of birth 𝗕𝗶𝗿𝘁𝗵"].map((l,i)=>`<input id="f_${t.id}_${i}" placeholder="${l}">`).join("")+`<p class="small danger">কোনো Password, OTP বা ব্যক্তিগত গোপন তথ্য চাইবেন না।</p><button data-send="${t.id}">তথ্য পাঠান</button>`):""}
    ${t.items?.length? t.items.map(x=>`<div class="row"><span>${esc(x.k)}</span><b>${esc(x.v)}</b></div>`).join(""):""}
    ${t.status==="finished"?`<label>এই কাজের জন্য কত টাকা দেবেন?</label><input id="pay_${t.id}" type="number" min="0" step="1" value="${rate}" placeholder="টাকার পরিমাণ"><button class="ok" data-approve="${t.id}">Accept / টাকা যোগ করুন</button><button class="no" data-reject="${t.id}">Reject</button>`:""}
    ${t.status==="approved"?`<p>ব্যবহারকারী পেয়েছে: <b>${money(t.paidAmount)}</b></p>`:""}
