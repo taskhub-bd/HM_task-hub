@@ -114,6 +114,13 @@ iframe.learn-video{aspect-ratio:16/9;height:auto;border:0}
 #installBtn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:none;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;border:1px solid #ffffff40;background:linear-gradient(115deg,#7c5cff,#00d4ff);color:#fff;font-weight:800;font-size:15px;box-shadow:0 10px 26px #0008;width:auto;min-height:0;cursor:pointer}
 #installBtn span{opacity:.85;padding-left:6px;border-left:1px solid #fff6}
 .wrap.still .card,.wrap.still .pcard{animation:none!important}
+html,body{overscroll-behavior-y:none}
+html{background:#070d1d}
+body{background:none!important;animation:none!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);background:radial-gradient(ellipse at 12% 0%,#243c72 0,transparent 36%),radial-gradient(ellipse at 100% 80%,#073e56 0,transparent 38%),linear-gradient(145deg,#070d1d,#101a31 58%,#091827)}
+.card{backdrop-filter:none!important}
+#netBar{position:fixed;top:0;left:0;right:0;z-index:300;display:none;justify-content:center;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));font-weight:800;font-size:15px;color:#fff;background:linear-gradient(90deg,#e11d48,#be123c);box-shadow:0 6px 20px #0008;text-align:center}
+#netBar.on{display:flex}#netBar.back{background:linear-gradient(90deg,#059669,#10b981)}
 </style>
 </head>
 <body><div class="wrap" id="app"></div>
@@ -426,6 +433,9 @@ function admin(){
 }
 </script><script>
 (()=>{
+ const nb=document.createElement("div");nb.id="netBar";document.body.appendChild(nb);let nt;
+ const net=()=>{clearTimeout(nt);if(navigator.onLine===false){nb.className="on";nb.textContent="📡 No internet — ইন্টারনেট সংযোগ নেই"}else if(nb.classList.contains("on")&&!nb.classList.contains("back")){nb.className="on back";nb.textContent="✅ Back online";nt=setTimeout(()=>{nb.className=""},2000)}};
+ addEventListener("offline",net);addEventListener("online",net);if(navigator.onLine===false)net();
  // ডাটা আপডেটে পেজ আবার আঁকা হলে "উঠে আসা" অ্যানিমেশন যেন বারবার না চলে (এটাই ঝলকানির কারণ ছিল)
  const ap=document.getElementById("app");let lastHead=null;
  new MutationObserver(()=>{const h=ap.querySelector(".card h2,.card h3");const k=h?h.textContent:"";ap.classList.toggle("still",k===lastHead&&k!=="");lastHead=k}).observe(ap,{childList:true});
