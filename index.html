@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Task Hub</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Task Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--a:#7c5cff;--b:#00d4ff;--c:#1b1d3a;--t:#f2f3ff;--m:#aeb3d2;--ok:#2ecc71;--no:#ff4d6d;--w:#f1c40f}
 *{box-sizing:border-box;margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif}
@@ -103,6 +111,9 @@ input:focus,select:focus,textarea:focus{border-color:#51c9ee;box-shadow:0 0 0 3p
 .req-item .pav{background:linear-gradient(135deg,#0ea5e9,#6366f1)}
 .req-item .pname{flex:1;min-width:0}
 iframe.learn-video{aspect-ratio:16/9;height:auto;border:0}
+#installBtn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:none;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;border:1px solid #ffffff40;background:linear-gradient(115deg,#7c5cff,#00d4ff);color:#fff;font-weight:800;font-size:15px;box-shadow:0 10px 26px #0008;width:auto;min-height:0;cursor:pointer}
+#installBtn span{opacity:.85;padding-left:6px;border-left:1px solid #fff6}
+.wrap.still .card,.wrap.still .pcard{animation:none!important}
 </style>
 </head>
 <body><div class="wrap" id="app"></div>
@@ -413,4 +424,17 @@ function admin(){
  unsubscribers.push(withdrawals.onSnapshot(s=>{W=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
  unsubscribers.push(settings.doc("main").onSnapshot(d=>{rate=d.exists?Number(d.data().taskRate)||0:0;aboutText=d.exists?String(d.data().aboutText||""):"";draw()}));
 }
-</script></body></html>
+</script><script>
+(()=>{
+ // ডাটা আপডেটে পেজ আবার আঁকা হলে "উঠে আসা" অ্যানিমেশন যেন বারবার না চলে (এটাই ঝলকানির কারণ ছিল)
+ const ap=document.getElementById("app");let lastHead=null;
+ new MutationObserver(()=>{const h=ap.querySelector(".card h2,.card h3");const k=h?h.textContent:"";ap.classList.toggle("still",k===lastHead&&k!=="");lastHead=k}).observe(ap,{childList:true});
+ if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+ let dp=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ const b=document.createElement("button");b.id="installBtn";b.innerHTML="📲 অ্যাপ ইনস্টল করুন <span>✕</span>";document.body.appendChild(b);
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;let hid=false;try{hid=sessionStorage.getItem("hideInstall")}catch(x){}if(!standalone&&!hid)b.style.display="flex"});
+ b.onclick=async e=>{if(e.target.tagName==="SPAN"){b.style.display="none";try{sessionStorage.setItem("hideInstall","1")}catch(x){}return}if(!dp)return;dp.prompt();try{await dp.userChoice}catch(x){}dp=null;b.style.display="none"};
+ addEventListener("appinstalled",()=>{b.style.display="none"});
+})();
+</script>
+</body></html>
