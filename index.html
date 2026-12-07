@@ -106,6 +106,7 @@ input:focus,select:focus,textarea:focus{border-color:#51c9ee;box-shadow:0 0 0 3p
 .pact .acc{background:linear-gradient(110deg,#059669,#34d399)!important;box-shadow:0 8px 20px #05966966}
 .pact .rej{background:linear-gradient(110deg,#e11d48,#fb7185)!important;box-shadow:0 8px 20px #e11d4866}
 .req-btn{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(115deg,#0ea5e9,#6366f1)!important;border:1px solid #ffffff40;box-shadow:0 8px 22px #0ea5e955;font-size:17px}
+.req-wrap{padding:12px 0;border-bottom:1px solid #ffffff14}.req-wrap:last-of-type{border-bottom:0}.req-wrap .req-item{border-bottom:0;padding:0 0 6px}
 .req-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff14}
 .req-item:last-of-type{border-bottom:0}
 .req-item .pav{background:linear-gradient(135deg,#0ea5e9,#6366f1)}
@@ -120,6 +121,49 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;tr
 .card{backdrop-filter:none!important}
 #netBar{position:fixed;top:0;left:0;right:0;z-index:300;display:none;justify-content:center;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));font-weight:800;font-size:15px;color:#fff;background:linear-gradient(90deg,#e11d48,#be123c);box-shadow:0 6px 20px #0008;text-align:center}
 #netBar.on{display:flex}#netBar.back{background:linear-gradient(90deg,#059669,#10b981)}
+/* ---- প্রফেশনাল রঙিন বাটন ---- */
+button{background:linear-gradient(115deg,#6d5bff 0%,#3b82f6 55%,#06b6d4 100%);border:1px solid #ffffff2e;box-shadow:0 10px 24px #3b82f655,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000026;text-shadow:0 1px 2px #0004;letter-spacing:.2px;font-weight:800}
+button:active{transform:scale(.97);filter:brightness(.94)}
+button:disabled{filter:grayscale(.35);box-shadow:none}
+button.g{background:linear-gradient(135deg,#2e4170,#1f2c4d);border:1px solid #9db7ff40;box-shadow:0 6px 16px #02081766,inset 0 1px 0 #ffffff1f}
+button.ok{background:linear-gradient(115deg,#059669,#10b981 55%,#34d399);box-shadow:0 10px 24px #10b98150,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022}
+button.no,.logout-btn{background:linear-gradient(115deg,#e11d48,#f43f5e 60%,#fb7185)!important;box-shadow:0 10px 24px #f43f5e50,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022!important;border:1px solid #ffffff2e!important}
+#ask{background:linear-gradient(115deg,#7c3aed,#ec4899 55%,#f59e0b);box-shadow:0 12px 28px #ec489950,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022}
+#contact{background:linear-gradient(115deg,#0284c7,#22d3ee);border:1px solid #ffffff2e;box-shadow:0 10px 24px #22d3ee40,inset 0 1px 0 #ffffff47}
+#withdraw{background:linear-gradient(115deg,#f59e0b,#f97316 55%,#ef4444);box-shadow:0 10px 24px #f9731650,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022}
+#history{background:linear-gradient(115deg,#0ea5e9,#6366f1);border:1px solid #ffffff2e;box-shadow:0 10px 24px #6366f150,inset 0 1px 0 #ffffff47}
+#about{background:linear-gradient(115deg,#8b5cf6,#d946ef);border:1px solid #ffffff2e;box-shadow:0 10px 24px #d946ef48,inset 0 1px 0 #ffffff47}
+#learn{background:linear-gradient(115deg,#0d9488,#22c55e);box-shadow:0 10px 24px #22c55e48,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022}
+#copyReferral{background:linear-gradient(115deg,#14b8a6,#06b6d4);box-shadow:0 10px 24px #06b6d444,inset 0 1px 0 #ffffff47}
+.reqform{margin-top:6px;padding:12px;border-radius:16px;background:#0a1226b3;border:1px solid #ffffff12}
+.reqform input{margin:5px 0}
+.reqform .sendinfo{margin:8px 0 0;min-height:52px;font-size:16px;background:linear-gradient(115deg,#0ea5e9,#6366f1 55%,#8b5cf6);box-shadow:0 10px 24px #6366f155,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022}
+/* ---- পেমেন্ট পদ্ধতি বাটন ---- */
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 6px}
+.pay-methods .pm{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:104px;padding:14px 8px;margin:0;border-radius:20px;border:2px solid #ffffff2a;color:#fff;opacity:.62;filter:saturate(.7);transition:transform .16s,opacity .16s,filter .16s,box-shadow .16s}
+.pay-methods .pm.bk{background:linear-gradient(145deg,#f0267f,#a30b52)}
+.pay-methods .pm.ng{background:linear-gradient(145deg,#ffa31a,#ed1c24)}
+.pay-methods .pm b{font-size:19px;font-weight:900}
+.pay-methods .pm small{font-size:12px;opacity:.9;letter-spacing:.6px}
+.pay-methods .pm.on{opacity:1;filter:none;border-color:#fff;transform:translateY(-2px)}
+.pay-methods .pm.bk.on{box-shadow:0 12px 28px #f0267f66,0 0 0 3px #f0267f55}
+.pay-methods .pm.ng.on{box-shadow:0 12px 28px #ff7a1a66,0 0 0 3px #ff7a1a55}
+.pm-logo{display:none;width:58px;height:42px;border-radius:12px;background:#fff;place-items:center;padding:5px;margin-bottom:2px}
+.pm-logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pm-tick{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#fff;color:#16a34a;font-style:normal;font-weight:900;font-size:15px;display:none;place-items:center;line-height:1}
+.pay-methods .pm.on .pm-tick{display:grid}
+/* ---- Admin: আগের Withdraw কার্ড ---- */
+.wcard{border:1px solid #ffffff1f;border-radius:20px;padding:14px;margin:12px 0;background:linear-gradient(145deg,#232b5a,#141a38);box-shadow:0 10px 24px #0006}
+.wcard.paid{border-color:#2ecc7188;background:linear-gradient(145deg,#15402f,#141a38)}
+.wcard.rejected{border-color:#ff4d6d77;background:linear-gradient(145deg,#431a2f,#141a38)}
+.wtop{display:flex;align-items:center;gap:10px}
+.wmain{display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px}
+.wmain .money{margin:0}
+.wchip{padding:6px 14px;border-radius:999px;font-weight:900;font-size:14px;color:#fff;box-shadow:0 5px 14px #0005}
+.wchip.bk{background:linear-gradient(115deg,#f0267f,#a30b52)}.wchip.ng{background:linear-gradient(115deg,#ffa31a,#ed1c24)}.wchip.xx{background:#3b4a78}
+.wnum{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:#0a1226b3;border:1px solid #ffffff12;font-weight:800;font-size:18px;letter-spacing:1px}
+.wnum button{width:auto;min-height:38px;margin:0;padding:0 14px;font-size:14px;letter-spacing:0}
+.wcard .small{margin:8px 0 0}
 </style>
 </head>
 <body><div class="wrap" id="app"></div>
@@ -182,6 +226,7 @@ function user(u){
  const totalEarned=()=>earned()+referralEarned();
  const reserved=()=>W.filter(w=>["requested","paid"].includes(w.status)).reduce((s,w)=>s+(Number(w.amount)||0),0);
  const balance=()=>Math.max(0,totalEarned()-reserved());
+ let wdMethod="বিকাশ";
  const hv={cur:"home",d:0};
  try{history.replaceState({v:"home",d:0},"")}catch(e){}
  window.onpopstate=e=>{const st=e.state||{};view=st.v||"home";hv.cur=view;hv.d=st.d||0;draw();window.scrollTo(0,0)};
@@ -212,7 +257,7 @@ function user(u){
   }else if(view==="withdraw"){
    h+=`<div class="card"><h2>💸 টাকা Withdraw</h2><p>আপনার ব্যালেন্স: <b class="money">${money(balance())}</b></p><p>সর্বনিম্ন Withdraw ৫০ টাকা।</p>
    <label>কত টাকা তুলতে চান?</label><input id="amount" type="number" min="50" step="1" placeholder="যেমন: ১০০">
-   <label>পেমেন্ট পদ্ধতি</label><select id="method"><option value="বিকাশ">বিকাশ</option><option value="নগদ">নগদ</option></select>
+   <label>পেমেন্ট পদ্ধতি বেছে নিন</label><div class="pay-methods"><button type="button" class="pm bk ${wdMethod==="বিকাশ"?"on":""}" data-method="বিকাশ"><span class="pm-logo"><img src="bkash.png" alt="" onload="this.parentNode.style.display='grid'"></span><b>বিকাশ</b><small>bKash</small><i class="pm-tick">✓</i></button><button type="button" class="pm ng ${wdMethod==="নগদ"?"on":""}" data-method="নগদ"><span class="pm-logo"><img src="nagad.png" alt="" onload="this.parentNode.style.display='grid'"></span><b>নগদ</b><small>Nagad</small><i class="pm-tick">✓</i></button></div><input type="hidden" id="method" value="${wdMethod}">
    <label>আপনার বিকাশ/নগদ নম্বর</label><input id="number" inputmode="numeric" placeholder="01XXXXXXXXX">
    <button class="ok" id="requestWithdraw">টাকা নিন</button><button class="g" id="back">← Back</button>
    <p class="small">অনুরোধ পাঠানোর পর Admin যাচাই করে টাকা পাঠাবেন।</p></div>`;
@@ -246,6 +291,7 @@ function user(u){
   if($("#history"))$("#history").onclick=()=>{view="history";draw()};
   if($("#about"))$("#about").onclick=()=>{view="about";draw()};
   if($("#learn"))$("#learn").onclick=()=>{view="learn";draw()};
+  document.querySelectorAll("[data-method]").forEach(b=>b.onclick=()=>{wdMethod=b.dataset.method;$("#method").value=wdMethod;document.querySelectorAll("[data-method]").forEach(x=>x.classList.toggle("on",x===b))});
   if($("#requestWithdraw"))$("#requestWithdraw").onclick=async()=>{
    const amount=Number($("#amount").value),method=$("#method").value,number=$("#number").value.trim();
    if(!Number.isFinite(amount)||amount<50||!Number.isInteger(amount)){toast("কমপক্ষে ৫০ টাকা পূর্ণ সংখ্যায় লিখুন");return;}
@@ -281,7 +327,7 @@ function admin(){
  try{history.replaceState({v:"home",s:null,d:0},"")}catch(e){}
  const nav=(v,u=null)=>{view=v;sel=u;const k=v+"|"+(u||"");if(k!==hv.cur){hv.cur=k;try{if(v==="home"){if(hv.d>0){const d=hv.d;hv.d=0;history.go(-d)}}else{hv.d++;history.pushState({v,s:u,d:hv.d},"")}}catch(e){}}draw();window.scrollTo(0,0)};
  window.onpopstate=e=>{const st=e.state||{};view=st.v||"home";sel=st.s||null;hv.cur=view+"|"+(sel||"");hv.d=st.d||0;draw();window.scrollTo(0,0)};
- const payVals={};
+ const payVals={},reqVals={};
  const fmtDate=ts=>ts?new Date(ts).toLocaleDateString("en-GB"):"—";
  const userStats=()=>{
   const m={};const get=(uid,name)=>m[uid]||(m[uid]={uid,name:name||"",approved:0,rejected:0,unusable:0,pending:0,taskEarn:0,ref:0,wd:0,created:0,refBy:""});
@@ -317,7 +363,7 @@ function admin(){
   }
   if(view==="requests"){
    const L=T.filter(t=>t.status==="requested").sort((a,b)=>(a.t||0)-(b.t||0));
-   return `<div class="card"><h2>🙋 তথ্য চেয়েছে</h2><p>এই ইউজাররা তথ্য চেয়েছে, কিন্তু আপনি এখনো দেননি: <b>${L.length}</b> জন (পুরনো আগে)</p>${L.length?L.map(t=>`<div class="req-item"><div class="pav">${esc((t.name||"?").charAt(0).toUpperCase())}</div><div class="pname"><b>${esc(t.name)}</b><span>কাজ ${t.n||""} · ${fmtTime(t.t)}</span></div>${tag(t.status)}</div>`).join(""):"<p>এখন কেউ অপেক্ষায় নেই 🎉</p>"}<p class="small">তথ্য পাঠাতে মূল Admin পেজের “কাজের অনুরোধ ও যাচাই” অংশে যান।</p>${back("menu")}</div>`;
+   return `<div class="card"><h2>🙋 তথ্য চেয়েছে</h2><p>এই ইউজাররা তথ্য চেয়েছে, কিন্তু আপনি এখনো দেননি: <b>${L.length}</b> জন (পুরনো আগে)। এখান থেকেই তথ্য পাঠাতে পারবেন।</p>${L.length?L.map(t=>`<div class="req-wrap"><div class="req-item"><div class="pav">${esc((t.name||"?").charAt(0).toUpperCase())}</div><div class="pname"><b>${esc(t.name)}</b><span>কাজ ${t.n||""} · ${fmtTime(t.t)}</span></div>${tag(t.status)}</div><div class="reqform">${["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Date of birth 𝗕𝗶𝗿𝘁𝗵"].map((l,i)=>`<input id="f_${t.id}_${i}" data-rq="${t.id}|${i}" placeholder="${l}" value="${esc((reqVals[t.id]||{})[i]||"")}">`).join("")}<p class="small danger">কোনো Password, OTP বা ব্যক্তিগত গোপন তথ্য চাইবেন না।</p><button class="sendinfo" data-send="${t.id}">📤 তথ্য পাঠান</button></div></div>`).join(""):"<p>এখন কেউ অপেক্ষায় নেই 🎉</p>"}${back("menu")}</div>`;
   }
   if(view==="rejected"){
    const L=T.filter(t=>t.status==="rejected").sort((a,b)=>(a.rejectedAt||a.t||0)-(b.rejectedAt||b.t||0)).map((t,i)=>({...t,s:i+1})).reverse();
@@ -385,6 +431,8 @@ function admin(){
    if($("#uq"))$("#uq").oninput=e=>{uq=e.target.value;const pos=uq.length;draw();$("#uq").focus();$("#uq").setSelectionRange(pos,pos)};
    document.querySelectorAll("[data-tick]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.tick).update({adminSeen:b.dataset.val==="1"})}catch(e){toast(errText(e))}});
    bindAR();
+   document.querySelectorAll("[data-rq]").forEach(i=>i.oninput=()=>{const[id,ix]=i.dataset.rq.split("|");(reqVals[id]=reqVals[id]||{})[ix]=i.value});
+   document.querySelectorAll(".reqform [data-send]").forEach(b=>b.onclick=async()=>{const id=b.dataset.send;const labels=["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Date of 𝗕𝗶𝗿𝘁𝗵"];const items=labels.map((k,i)=>({k,v:($("#f_"+id+"_"+i).value||"").trim()}));if(items.some(x=>!x.v)){toast("সব তথ্য পূরণ করুন");return;}try{await tasks.doc(id).update({status:"ready",items});delete reqVals[id];toast("তথ্য পাঠানো হয়েছে");}catch(e){toast(errText(e))}});
    return;
   }
   app.innerHTML=topbar+`
@@ -392,7 +440,7 @@ function admin(){
   <div class="card"><h3>📝 আমাদের সম্পর্কে — লেখা সম্পাদনা</h3><p>এখানে যা লিখবে, User page-এর মেনুতে “আমাদের সম্পর্কে” অংশে সেটাই দেখাবে।</p><textarea id="aboutText" placeholder="এখানে আমাদের সম্পর্কে লেখা লিখুন...">${esc(aboutText)}</textarea><button id="saveAbout">লেখা Save করুন</button></div>
   <div class="card"><h3>💸 Withdraw অনুরোধ (${W.filter(w=>w.status==="requested").length})</h3>
   ${W.filter(w=>w.status==="requested").length?W.filter(w=>w.status==="requested").map(w=>`<div class="note"><b>${esc(w.name)}</b><div class="money">${money(w.amount)}</div><p>পদ্ধতি: ${esc(w.method)}<br>নম্বর: <b>${esc(w.number)}</b></p><button class="ok" data-paid="${w.id}">টাকা পাঠানো হয়েছে (Paid)</button><button class="no" data-wreject="${w.id}">Reject</button></div>`).join(""):"<p>নতুন Withdraw অনুরোধ নেই।</p>"}
-  <h3 style="margin-top:15px">আগের Withdraw</h3>${W.filter(w=>w.status!=="requested").map(w=>`<div class="row"><span>${esc(w.name)} · ${money(w.amount)}</span>${tag(w.status)}</div>`).join("")}</div>
+  <h3 style="margin-top:15px">আগের Withdraw</h3>${W.filter(w=>w.status!=="requested").length?W.filter(w=>w.status!=="requested").map(w=>`<div class="wcard ${esc(w.status)}"><div class="wtop"><div class="pav">${esc((w.name||"?").charAt(0).toUpperCase())}</div><div class="pname"><b>${esc(w.name)}</b><span>${fmtTime(w.t)} এ আবেদন</span></div>${tag(w.status)}</div><div class="wmain"><div class="money">${money(w.amount)}</div><span class="wchip ${w.method==="বিকাশ"?"bk":w.method==="নগদ"?"ng":"xx"}">${esc(w.method||"")}</span></div><div class="wnum"><span>${esc(w.number||"")}</span><button class="g" data-copynum="${esc(w.number||"")}">📋 কপি</button></div>${w.status==="paid"&&w.paidAt?`<p class="small">✅ টাকা পাঠানো হয়েছে: ${fmtTime(w.paidAt)}</p>`:""}${w.status==="rejected"&&w.rejectedAt?`<p class="small">❌ রিজেক্ট করা হয়েছে: ${fmtTime(w.rejectedAt)}</p>`:""}</div>`).join(""):"<p>এখনো কোনো আগের Withdraw নেই।</p>"}</div>
   <div class="card"><h3>📋 কাজের অনুরোধ ও যাচাই</h3><input id="search" placeholder="নাম দিয়ে খুঁজুন" value="${esc(query)}">
   ${list.length?list.map(t=>`<div class="note"><div class="top"><b>${esc(t.name)} · কাজ ${t.n||""}</b>${tag(t.status)}</div>
    ${t.status==="requested"?(["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Dath of birth 𝗕𝗶𝗿𝘁𝗵"].map((l,i)=>`<input id="f_${t.id}_${i}" placeholder="${l}">`).join("")+`<p class="small danger">কোনো Password, OTP বা ব্যক্তিগত গোপন তথ্য চাইবেন না।</p><button data-send="${t.id}">তথ্য পাঠান</button>`):""}
@@ -419,6 +467,7 @@ function admin(){
    });toast("কাজ Accept হয়েছে। প্রযোজ্য রেফারেল বোনাসও যোগ হয়েছে।");
   }catch(e){toast(errText(e))}});
   document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.reject).update({status:"rejected",rejectedAt:Date.now()});toast("কাজ Reject হয়েছে");}catch(e){toast(errText(e))}});
+  document.querySelectorAll("[data-copynum]").forEach(b=>b.onclick=async()=>{const t=b.dataset.copynum;try{await navigator.clipboard.writeText(t)}catch(e){const i=document.createElement("input");i.value=t;document.body.appendChild(i);i.select();try{document.execCommand("copy")}catch(x){}i.remove()}toast("নম্বর কপি হয়েছে")});
   document.querySelectorAll("[data-paid]").forEach(b=>b.onclick=async()=>{if(!confirm("আপনি কি সত্যিই এই ব্যবহারকারীকে টাকা পাঠিয়েছেন?"))return;try{await withdrawals.doc(b.dataset.paid).update({status:"paid",paidAt:Date.now()});toast("Withdraw Paid করা হয়েছে");}catch(e){toast(errText(e))}});
   document.querySelectorAll("[data-wreject]").forEach(b=>b.onclick=async()=>{try{await withdrawals.doc(b.dataset.wreject).update({status:"rejected",rejectedAt:Date.now()});toast("Withdraw Reject হয়েছে");}catch(e){toast(errText(e))}});
  };
