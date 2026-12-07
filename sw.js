@@ -1,6 +1,6 @@
 // Task Hub service worker: পেজ সবসময় আগে নেটওয়ার্ক থেকে আনে (পুরনো ক্যাশ আটকে থাকবে না),
 // নেট না থাকলে শেষ দেখা কপি দেখায়। Firebase/ডাটার রিকোয়েস্টে হাত দেয় না।
-const CACHE="taskhub-shell-v8";
+const CACHE="taskhub-shell-v11";
 const SHELL=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
