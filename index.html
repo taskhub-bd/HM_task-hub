@@ -337,6 +337,24 @@ button.g[data-nav="user"],button.g[data-nav="chat"]{background:#1b3a41!important
 .wchip.bk{background:#e2136e}.wchip.ng{background:#ea580c}.wchip.xx{background:#3b4a78}
 .tag.requested{background:#d97706}.tag.ready{background:#0284c7}.tag.finished{background:#7c3aed}.tag.approved,.tag.paid{background:#059669}.tag.rejected{background:#e11d48}.tag.unusable{background:#64748b}
 .newpill,.nbadge{background:#e11d48}
+
+/* v5 admin */
+.actc h3{margin-bottom:10px}
+.act{display:flex!important;align-items:center;gap:12px;width:100%;text-align:left;margin:8px 0 0!important;padding:12px 14px!important;color:#fff}
+.act .ai{font-size:22px;width:40px;height:40px;border-radius:12px;background:#ffffff26;display:flex;align-items:center;justify-content:center;flex:none}
+.act .at{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.act .at b{font-size:15px}.act .at small{font-size:12px;opacity:.9;font-weight:500}
+.act i{font-style:normal;font-size:26px;opacity:.85}
+.act.a1{background:#0284c7!important}.act.a2{background:#7c3aed!important}.act.a3{background:#d97706!important}.act.a4{background:#0d9488!important}
+.allok{margin:4px 0 0;color:#6ee7b7;font-weight:700}
+.ctlh{margin:18px 4px 6px}.ctlh h3{margin:0;font-size:16px}.ctlh p{margin:2px 0 0;font-size:12.5px;opacity:.7}
+details.asec{padding:0!important}
+details.asec>summary{list-style:none;cursor:pointer;padding:16px 18px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;-webkit-tap-highlight-color:transparent}
+details.asec>summary::-webkit-details-marker{display:none}
+details.asec>summary::after{content:"▾";font-size:18px;opacity:.7;transition:transform .2s}
+details.asec[open]>summary::after{transform:rotate(180deg)}
+details.asec[open]>summary{border-bottom:1px solid #ffffff14;margin-bottom:12px}
+details.asec>*:not(summary){margin-left:18px;margin-right:18px}
+details.asec>*:last-child{margin-bottom:18px}
 </style>
 </head>
 <body><div class="wrap" id="app"></div>
@@ -365,6 +383,7 @@ function toast(t){const old=document.getElementById("toast");if(old)old.remove()
 function notify(message,title="Task Hub"){fetch("https://ntfy.sh/"+NTFY,{method:"POST",body:message,headers:{Title:title}}).catch(()=>{});}
 function errText(e){return e?.message||e?.code||"আবার চেষ্টা করুন।"}
 const fmtTime=ts=>ts?new Date(ts).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+const adOpen={};
 const keep=()=>{const o={};["#phoneIn","#msgText","#amount","#number"].forEach(k=>{const e=$(k);if(e)o[k]={v:e.value,f:document.activeElement===e}});return o};
 const restore=o=>{for(const k in o){const e=$(k);if(e){e.value=o[k].v;if(o[k].f)e.focus()}}};
 const bubbles=(L,mineFrom)=>L.length?L.map(m=>`<div class="bubble ${m.from===mineFrom?"me":"them"}"><div>${esc(m.text)}</div><small>${fmtTime(m.t)}</small></div>`).join(""):"<p>এখনো কোনো বার্তা নেই।</p>";
@@ -579,8 +598,8 @@ function admin(){
    ${back("menu")}</div>`;
   }
   if(view==="requests"){
-   const L=T.filter(t=>t.status==="requested").sort((a,b)=>(a.t||0)-(b.t||0));
-   return `<div class="card"><h2>🙋 তথ্য চেয়েছে</h2><p>এই ইউজাররা তথ্য চেয়েছে, কিন্তু আপনি এখনো দেননি: <b>${L.length}</b> জন (পুরনো আগে)। এখান থেকেই তথ্য পাঠাতে পারবেন।</p>${L.length?L.map(t=>`<div class="req-wrap"><div class="req-item"><div class="pav">${esc((t.name||"?").charAt(0).toUpperCase())}</div><div class="pname"><b>${esc(t.name)}</b><span>কাজ ${t.n||""} · ${fmtTime(t.t)}</span></div>${tag(t.status)}</div><div class="reqform">${["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Date of birth 𝗕𝗶𝗿𝘁𝗵"].map((l,i)=>`<input id="f_${t.id}_${i}" data-rq="${t.id}|${i}" placeholder="${l}" value="${esc((reqVals[t.id]||{})[i]||"")}">`).join("")}<p class="small danger">কোনো Password, OTP বা ব্যক্তিগত গোপন তথ্য চাইবেন না।</p><button class="sendinfo" data-send="${t.id}">📤 তথ্য পাঠান</button></div></div>`).join(""):"<p>এখন কেউ অপেক্ষায় নেই 🎉</p>"}${back("menu")}</div>`;
+   const L=T.filter(t=>t.status==="requested").sort((a,b)=>(b.t||0)-(a.t||0));
+   return `<div class="card"><h2>🙋 তথ্য চেয়েছে</h2><p>এই ইউজাররা তথ্য চেয়েছে, কিন্তু আপনি এখনো দেননি: <b>${L.length}</b> জন (নতুন আগে)। এখান থেকেই তথ্য পাঠাতে পারবেন।</p>${L.length?L.map(t=>`<div class="req-wrap"><div class="req-item"><div class="pav">${esc((t.name||"?").charAt(0).toUpperCase())}</div><div class="pname"><b>${esc(t.name)}</b><span>কাজ ${t.n||""} · ${fmtTime(t.t)}</span></div>${tag(t.status)}</div><div class="reqform">${["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Date of birth 𝗕𝗶𝗿𝘁𝗵"].map((l,i)=>`<input id="f_${t.id}_${i}" data-rq="${t.id}|${i}" placeholder="${l}" value="${esc((reqVals[t.id]||{})[i]||"")}">`).join("")}<p class="small danger">কোনো Password, OTP বা ব্যক্তিগত গোপন তথ্য চাইবেন না।</p><button class="sendinfo" data-send="${t.id}">📤 তথ্য পাঠান</button></div></div>`).join(""):"<p>এখন কেউ অপেক্ষায় নেই 🎉</p>"}${back("menu")}</div>`;
   }
   if(view==="rejected"){
    const L=T.filter(t=>t.status==="rejected").sort((a,b)=>(a.rejectedAt||a.t||0)-(b.rejectedAt||b.t||0)).map((t,i)=>({...t,s:i+1})).reverse();
@@ -667,20 +686,28 @@ function admin(){
    <button class="dtile d5" data-nav="accepted"><b>${T.filter(t=>t.status==="approved").length}</b><span>✅ Accepted</span></button>
    <button class="dtile d6" data-nav="chats">${unreadTotal()>0?'<i class="ndot"></i>':""}<b>${unreadTotal()}</b><span>💬 নতুন মেসেজ</span></button>
   </div></div>
-  <div class="card"><h3>⚙️ প্রতি কাজের মূল্য নির্ধারণ</h3><p>Login করার পর সবাই এই মূল্য দেখতে পাবে।</p><input id="rate" type="number" min="0" step="1" value="${rate}" placeholder="প্রতি কাজের টাকা"><button id="saveRate">মূল্য Save করুন</button><p>বর্তমান মূল্য: <b class="money">${money(rate)}</b></p></div>
-  <div class="card"><h3>📝 আমাদের সম্পর্কে — লেখা সম্পাদনা</h3><p>এখানে যা লিখবে, User page-এর মেনুতে “আমাদের সম্পর্কে” অংশে সেটাই দেখাবে।</p><textarea id="aboutText" placeholder="এখানে আমাদের সম্পর্কে লেখা লিখুন...">${esc(aboutText)}</textarea><button id="saveAbout">লেখা Save করুন</button></div>
-  <div class="card"><h3>💸 Withdraw অনুরোধ (${W.filter(w=>w.status==="requested").length})</h3>
+  <div class="card actc"><h3>🔔 এখনই করণীয়</h3>${(()=>{const rq=T.filter(t=>t.status==="requested").length,fn=T.filter(t=>t.status==="finished"),un=fn.filter(t=>!t.adminSeen).length,wq=W.filter(w=>w.status==="requested"),ws=wq.reduce((a,w)=>a+(Number(w.amount)||0),0),ur=unreadTotal();const a=[];
+   if(rq)a.push(`<button class="act a1" data-nav="requests"><span class="ai">🙋</span><span class="at"><b>${rq} জন তথ্য চেয়েছে</b><small>তথ্য পাঠানো বাকি</small></span><i>›</i></button>`);
+   if(fn.length)a.push(`<button class="act a2" data-nav="pending"><span class="ai">⏳</span><span class="at"><b>${fn.length}টি কাজ যাচাই বাকি</b><small>${un?un+"টি এখনো দেখেননি":"সবগুলো দেখা হয়েছে"}</small></span><i>›</i></button>`);
+   if(wq.length)a.push(`<button class="act a3" data-nav="withdraws"><span class="ai">💸</span><span class="at"><b>${wq.length}টি Withdraw অনুরোধ</b><small>মোট ${money(ws)}</small></span><i>›</i></button>`);
+   if(ur)a.push(`<button class="act a4" data-nav="chats"><span class="ai">💬</span><span class="at"><b>${ur}টি নতুন মেসেজ</b><small>উত্তর দেওয়া বাকি</small></span><i>›</i></button>`);
+   return a.length?a.join(""):'<p class="allok">🎉 সব কাজ শেষ, এখন কিছু বাকি নেই।</p>'})()}</div>
+  <div class="ctlh"><h3>🎛️ কন্ট্রোল</h3><p>নিচের অংশগুলো ট্যাপ করে খুলুন ও বন্ধ করুন।</p></div>
+  <details class="card asec" data-k="rate"${adOpen.rate?" open":""}><summary>⚙️ প্রতি কাজের মূল্য নির্ধারণ</summary><p>Login করার পর সবাই এই মূল্য দেখতে পাবে।</p><input id="rate" type="number" min="0" step="1" value="${rate}" placeholder="প্রতি কাজের টাকা"><button id="saveRate">মূল্য Save করুন</button><p>বর্তমান মূল্য: <b class="money">${money(rate)}</b></p></details>
+  <details class="card asec" data-k="about"${adOpen.about?" open":""}><summary>📝 আমাদের সম্পর্কে — লেখা সম্পাদনা</summary><p>এখানে যা লিখবে, User page-এর মেনুতে “আমাদের সম্পর্কে” অংশে সেটাই দেখাবে।</p><textarea id="aboutText" placeholder="এখানে আমাদের সম্পর্কে লেখা লিখুন...">${esc(aboutText)}</textarea><button id="saveAbout">লেখা Save করুন</button></details>
+  <details class="card asec" data-k="wd"${adOpen.wd?" open":""}><summary>💸 Withdraw অনুরোধ (${W.filter(w=>w.status==="requested").length})</summary>
   ${W.filter(w=>w.status==="requested").length?W.filter(w=>w.status==="requested").map(w=>`<div class="note"><b>${esc(w.name)}</b><div class="money">${money(w.amount)}</div><p>পদ্ধতি: ${esc(w.method)}<br>নম্বর: <b>${esc(w.number)}</b></p><button class="ok" data-paid="${w.id}">টাকা পাঠানো হয়েছে (Paid)</button><button class="no" data-wreject="${w.id}">Reject</button></div>`).join(""):"<p>নতুন Withdraw অনুরোধ নেই।</p>"}
-  <h3 style="margin-top:15px">আগের Withdraw</h3>${W.filter(w=>w.status!=="requested").length?W.filter(w=>w.status!=="requested").map(w=>`<div class="wcard ${esc(w.status)}"><div class="wtop"><div class="pav">${esc((w.name||"?").charAt(0).toUpperCase())}</div><div class="pname"><b>${esc(w.name)}</b><span>${fmtTime(w.t)} এ আবেদন</span></div>${tag(w.status)}</div><div class="wmain"><div class="money">${money(w.amount)}</div><span class="wchip ${w.method==="বিকাশ"?"bk":w.method==="নগদ"?"ng":"xx"}">${esc(w.method||"")}</span></div><div class="wnum"><span>${esc(w.number||"")}</span><button class="g" data-copynum="${esc(w.number||"")}">📋 কপি</button></div>${w.status==="paid"&&w.paidAt?`<p class="small">✅ টাকা পাঠানো হয়েছে: ${fmtTime(w.paidAt)}</p>`:""}${w.status==="rejected"&&w.rejectedAt?`<p class="small">❌ রিজেক্ট করা হয়েছে: ${fmtTime(w.rejectedAt)}</p>`:""}</div>`).join(""):"<p>এখনো কোনো আগের Withdraw নেই।</p>"}</div>
-  <div class="card"><h3>📋 কাজের অনুরোধ ও যাচাই</h3><input id="search" placeholder="নাম দিয়ে খুঁজুন" value="${esc(query)}">
+  <h3 style="margin-top:15px">আগের Withdraw</h3>${W.filter(w=>w.status!=="requested").length?W.filter(w=>w.status!=="requested").map(w=>`<div class="wcard ${esc(w.status)}"><div class="wtop"><div class="pav">${esc((w.name||"?").charAt(0).toUpperCase())}</div><div class="pname"><b>${esc(w.name)}</b><span>${fmtTime(w.t)} এ আবেদন</span></div>${tag(w.status)}</div><div class="wmain"><div class="money">${money(w.amount)}</div><span class="wchip ${w.method==="বিকাশ"?"bk":w.method==="নগদ"?"ng":"xx"}">${esc(w.method||"")}</span></div><div class="wnum"><span>${esc(w.number||"")}</span><button class="g" data-copynum="${esc(w.number||"")}">📋 কপি</button></div>${w.status==="paid"&&w.paidAt?`<p class="small">✅ টাকা পাঠানো হয়েছে: ${fmtTime(w.paidAt)}</p>`:""}${w.status==="rejected"&&w.rejectedAt?`<p class="small">❌ রিজেক্ট করা হয়েছে: ${fmtTime(w.rejectedAt)}</p>`:""}</div>`).join(""):"<p>এখনো কোনো আগের Withdraw নেই।</p>"}</details>
+  <details class="card asec" data-k="jobs"${adOpen.jobs?" open":""}><summary>📋 কাজের অনুরোধ ও যাচাই</summary><input id="search" placeholder="নাম দিয়ে খুঁজুন" value="${esc(query)}">
   ${list.length?list.map(t=>`<div class="note"><div class="top"><b>${esc(t.name)} · কাজ ${t.n||""}</b>${tag(t.status)}</div>
    ${t.status==="requested"?(["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Dath of birth 𝗕𝗶𝗿𝘁𝗵"].map((l,i)=>`<input id="f_${t.id}_${i}" placeholder="${l}">`).join("")+`<p class="small danger">কোনো Password, OTP বা ব্যক্তিগত গোপন তথ্য চাইবেন না।</p><button data-send="${t.id}">তথ্য পাঠান</button>`):""}
    ${t.items?.length? t.items.map(x=>`<div class="row"><span>${esc(x.k)}</span><b>${esc(x.v)}</b></div>`).join(""):""}
    ${t.status==="finished"?`<label>এই কাজের জন্য কত টাকা দেবেন?</label><input id="pay_${t.id}" type="number" min="0" step="1" value="${rate}" placeholder="টাকার পরিমাণ"><button class="ok" data-approve="${t.id}">Accept / টাকা যোগ করুন</button><button class="no" data-reject="${t.id}">Reject</button>`:""}
    ${t.status==="approved"?`<p>ব্যবহারকারী পেয়েছে: <b>${money(t.paidAmount)}</b></p>`:""}
-  </div>`).join(""):"<p>কোনো কাজ পাওয়া যায়নি।</p>"}</div>`;
+  </div>`).join(""):"<p>কোনো কাজ পাওয়া যায়নি।</p>"}</details>`;
   $("#logout").onclick=()=>auth.signOut();
   $("#amenu").onclick=()=>nav("menu");
+  document.querySelectorAll("details.asec").forEach(d=>d.addEventListener("toggle",()=>{adOpen[d.dataset.k]=d.open}));
   document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>nav(b.dataset.nav,b.dataset.uid||null));
   $("#saveAbout").onclick=async()=>{const value=$("#aboutText").value;try{await settings.doc("main").set({aboutText:value,aboutUpdatedAt:Date.now()},{merge:true});aboutText=value;toast("আমাদের সম্পর্কে লেখা Save হয়েছে");}catch(e){toast(errText(e))}};
   $("#saveRate").onclick=async()=>{const n=Number($("#rate").value);if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){toast("শূন্য বা তার বেশি পূর্ণ সংখ্যা দিন");return;}try{await settings.doc("main").set({taskRate:n,updatedAt:Date.now()},{merge:true});toast("প্রতি কাজের মূল্য Save হয়েছে");}catch(e){toast(errText(e))}};
