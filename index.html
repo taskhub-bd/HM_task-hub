@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Task Hub</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f1020">
+<meta name="theme-color" content="#06100f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Task Hub">
@@ -234,6 +234,109 @@ button.g[data-nav="user"],button.g[data-nav="chat"]{background:linear-gradient(1
 .pm-logo{width:100%;max-width:132px;height:60px;padding:0;overflow:hidden;border-radius:14px;margin-bottom:4px;box-shadow:0 4px 12px #0004}
 .pm-logo img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;background:#fff}
 .pay-methods .pm.hl{min-height:122px}.pay-methods .pm.hl small{display:none}.pay-methods .pm.hl b{font-size:16px}
+/* ================= v3: Midnight Emerald & Gold থিম ================= */
+:root{--a:#14b8a6;--b:#0ea5e9;--t:#eefaf7;--m:#9db8b4;--ok:#10b981;--no:#f43f5e}
+html{background:#050d0e}
+body::before{background:radial-gradient(ellipse at 85% -5%,#0f766e77,transparent 46%),radial-gradient(ellipse at 0% 42%,#14532d55,transparent 44%),radial-gradient(ellipse at 100% 100%,#a1620766,transparent 46%),linear-gradient(165deg,#040b0c,#08171a 55%,#060f12)}
+body{color:var(--t)}
+.card{background:linear-gradient(155deg,#12292f,#0a171c);border:1px solid #6ee7d424;box-shadow:0 18px 44px #00060899,inset 0 1px 0 #ffffff12}
+.card::after{background:linear-gradient(90deg,#fbbf24,#34d399 40%,#22d3ee 70%,#a78bfa)}
+.note{background:linear-gradient(145deg,#0f2329,#091519);border:1px solid #6ee7d41f}
+.pinfo,.reqform,.wnum,.ref-summary{background:#050f12cc;border:1px solid #6ee7d41a}
+input,select,textarea{background:#040d10cc;border:1px solid #2d565c;color:var(--t)}
+input:focus,select:focus,textarea:focus{border-color:#2dd4bf;box-shadow:0 0 0 3px #2dd4bf26}
+input::placeholder,textarea::placeholder{color:#6d8d89}
+button{background:linear-gradient(115deg,#0d9488,#0891b2 55%,#2563eb);box-shadow:0 10px 24px #0891b250,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000026}
+button.g{background:linear-gradient(135deg,#223f46,#162b31);border:1px solid #6ee7d433;box-shadow:0 6px 16px #00060877,inset 0 1px 0 #ffffff1f}
+button.g[data-nav="user"],button.g[data-nav="chat"]{background:linear-gradient(135deg,#1f3d44,#142a30)}
+.bubble.me{background:linear-gradient(115deg,#0d9488,#059669)}.bubble.them{background:#1c3338}
+.wallet{background:linear-gradient(135deg,#047857,#0f766e 48%,#0e7490);box-shadow:0 20px 46px #0f766e55,inset 0 1px 0 #ffffff55}
+.wallet .w-btn{color:#064e3b!important}
+.pcard,.wcard{background:linear-gradient(145deg,#15323a,#0b1a20);border-color:#6ee7d422}
+.pcard.seen,.wcard.paid{background:linear-gradient(145deg,#0f4a38,#0b1a20)}
+.wcard.rejected{background:linear-gradient(145deg,#4a1730,#0b1a20)}.wcard.requested{background:linear-gradient(145deg,#4a3a10,#0b1a20)}
+.pend-folder{background:linear-gradient(150deg,#10282e,#0a161b);border-color:#6ee7d422}
+.pend-folder.done{background:linear-gradient(150deg,#0f3a2e,#0a161b)}
+.seg{background:#030b0dcc;border-color:#6ee7d41a}
+.referral-card{background:radial-gradient(circle at 100% 0%,#fbbf2420,transparent 42%),linear-gradient(145deg,#11313a,#0c1c22);border-color:#fbbf2444}
+.ref-link-box{background:#07161a;border-color:#fbbf2444}
+.ref-num{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+.phone-card{border-color:#fbbf2499;background:linear-gradient(145deg,#3a3016,#0f1f24)}
+.about-hero{background:radial-gradient(circle at 15% 15%,#14b8a688,transparent 38%),radial-gradient(circle at 90% 85%,#fbbf2444,transparent 40%),linear-gradient(145deg,#103a3a,#0a1a20 65%,#14251f);border-color:#6ee7d433}
+.learn-box{background:linear-gradient(145deg,#0f4a4a,#0f2a3a);border-color:#6ee7d455}
+.task-price-chip{background:linear-gradient(110deg,#4a3a0c,#3a2a08);border-color:#fbbf2466;color:#fde68a}
+#toast{background:linear-gradient(110deg,#0d9488,#059669);border-color:#ffffff55}#toast.info{background:linear-gradient(110deg,#0369a1,#0891b2)}
+.login-card:before{background:radial-gradient(ellipse at 50% 0%,#14b8a655,transparent 72%)}
+.login-card{border-color:#fbbf2433}
+.welcome-title{background:linear-gradient(90deg,#fff,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome-sub{color:#a9cfc9}
+.uhead .who span{color:#8fd8cd}
+.top .tick-btn{border-color:#6ee7d466}
+.row{border-bottom-color:#6ee7d414}
+.stats>div:nth-child(1){background:linear-gradient(145deg,#064e3b,#0a2a2a)}
+.stats>div:nth-child(2){background:linear-gradient(145deg,#0c4a6e,#0a2230)}
+.stats>div:nth-child(3){background:linear-gradient(145deg,#7f1d3f,#2a1226)}
+/* হেডারে প্রোফাইল আইকন */
+button.who{display:flex;align-items:center;gap:11px;width:auto;min-height:0;margin:0;padding:4px 10px 4px 4px;text-align:left;border-radius:999px;background:linear-gradient(135deg,#183840,#10252b)!important;border:1px solid #6ee7d433!important;box-shadow:0 6px 16px #00060877!important;text-shadow:none;min-width:0}
+button.who .wt{min-width:0}
+button.who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+button.who span{display:block;font-size:11px;color:#8fd8cd}
+.avatar{overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover;display:block}.avatar .emo{font-size:24px;line-height:1}
+button.who .avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%}
+/* প্রোফাইল পেজ */
+.profile-hero{position:relative;text-align:center;padding:26px 16px 20px;margin:12px 0 14px;border-radius:28px;border:1px solid #fbbf2433;background:radial-gradient(circle at 50% 0%,#0f766e88,transparent 62%),linear-gradient(160deg,#12303a,#0a1a20);box-shadow:0 18px 44px #00060899,inset 0 1px 0 #ffffff14;animation:up .35s both}
+.ph-av{position:relative;width:104px;margin:0 auto 12px}
+.avatar.xl{width:104px;height:104px;flex:0 0 104px;border-radius:50%;font-size:44px;border:3px solid #fbbf24b0;box-shadow:0 0 0 6px #fbbf2418,0 14px 34px #0008}
+.avatar.xl .emo{font-size:54px}
+.ph-edit{position:absolute;right:-6px;bottom:-2px;width:38px;min-height:38px;height:38px;padding:0;margin:0;border-radius:50%;font-size:17px;background:linear-gradient(135deg,#fbbf24,#f59e0b)!important;color:#3b2a05;border:2px solid #fff!important;text-shadow:none}
+.profile-hero h2{font-size:26px;margin:2px 0 0}
+.ph-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.chip{padding:7px 13px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff1f;font-size:13px;color:#d7f3ee}
+.av-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}
+.av-grid .av-opt{width:100%;aspect-ratio:1;min-height:0;height:auto;margin:0;padding:0;border-radius:50%;font-size:26px;border:2px solid #ffffff2a!important;box-shadow:0 6px 14px #0006;text-shadow:none}
+.av-grid .av-opt.on{border-color:#fbbf24!important;box-shadow:0 0 0 3px #fbbf2455,0 6px 14px #0006;transform:scale(1.06)}
+/* নতুন চিহ্ন */
+@keyframes ping{0%{box-shadow:0 0 0 0 #ff3b5ccc}70%{box-shadow:0 0 0 9px #ff3b5c00}100%{box-shadow:0 0 0 0 #ff3b5c00}}
+.ndot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff3b5c;margin-left:7px;vertical-align:middle;animation:ping 1.6s infinite}
+.dtile{position:relative}.dtile .ndot{position:absolute;top:10px;right:10px;margin:0}
+.nbadge{position:absolute;top:10px;right:10px;padding:3px 9px;border-radius:999px;background:#ff3b5c;color:#fff;font-size:11px;font-weight:900;font-style:normal;letter-spacing:.4px;text-shadow:none;animation:ping 1.6s infinite}
+.newpill{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:999px;background:linear-gradient(110deg,#ff3b5c,#f97316);font-size:12px;font-weight:800;color:#fff;vertical-align:middle;animation:ping 1.6s infinite}
+.menu-grid .pend-count{animation:ping 1.6s infinite}
+.wrap.still .profile-hero{animation:none!important}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
+@media (hover:hover){button:hover{filter:brightness(1.08)}}
+#ask:disabled{opacity:1;filter:none;cursor:not-allowed;background:linear-gradient(115deg,#34364f,#2a3d44);box-shadow:none;border-color:#ffffff1f}
+#ask:disabled .ti,#ask:disabled b,#ask:disabled small{opacity:.55}
+/* ================= v4: একরঙা প্রফেশনাল বাটন ================= */
+button{-webkit-tap-highlight-color:transparent;background:#0d9488!important;border:1px solid #00000022!important;border-radius:14px;box-shadow:0 4px 12px #00000059,inset 0 -2px 0 #00000026!important;text-shadow:none!important;font-weight:700;letter-spacing:.2px}
+button:active{transform:scale(.98);filter:brightness(.92)}
+button:disabled{opacity:.5;filter:none;box-shadow:none!important}
+button.g{background:#1f3a40!important;border:1px solid #6ee7d433!important}
+button.ok{background:#059669!important}
+button.no,.logout-btn{background:#e11d48!important;border:1px solid #00000022!important}
+button.who{background:#12303a!important;border:1px solid #6ee7d433!important;box-shadow:0 4px 12px #00000059!important}
+button.g[data-nav="user"],button.g[data-nav="chat"]{background:#1b3a41!important}
+#ask{background:#7c3aed!important}#contact{background:#0284c7!important}#withdraw{background:#d97706!important}#refer{background:#db2777!important}
+#history{background:#2563eb!important}#about{background:#4f46e5!important}#learn{background:#16a34a!important}#copyReferral{background:#0d9488!important}
+#ask:disabled{background:#2b3a40!important;opacity:1}
+.pay-methods .pm.bk{background:#e2136e!important}.pay-methods .pm.ng{background:#ea580c!important}
+.pay-methods .pm.bk.on,.pay-methods .pm.ng.on{box-shadow:0 0 0 3px #ffffff55,0 8px 20px #00000066!important}
+.reqform .sendinfo{background:#0284c7!important}
+.pact .acc{background:#059669!important}.pact .rej{background:#e11d48!important}
+.d1,.mt-indigo{background:#4f46e5!important}.d2,.mt-sky{background:#0284c7!important}.d3,.mt-violet{background:#7c3aed!important}
+.d4,.mt-amber{background:#d97706!important}.d5,.mt-green{background:#059669!important}.d6,.mt-teal{background:#0d9488!important}
+.mt-rose{background:#e11d48!important}.mt-gold{background:#ca8a04!important}
+.dtile,.mtile{border:1px solid #00000022!important;box-shadow:0 4px 12px #00000059,inset 0 -3px 0 #00000026!important}
+.seg button{background:transparent!important;box-shadow:none!important;border:0!important}
+.seg button.on{background:#0d9488!important}
+.ph-edit{background:#f59e0b!important;border:2px solid #fff!important;box-shadow:0 4px 10px #00000066!important}
+.top .tick-btn{background:transparent!important}.top .tick-btn.on,.pseen.on{background:#059669!important}
+.pseen{background:transparent!important;box-shadow:none!important}
+.av-grid .av-opt{border:2px solid #ffffff2a!important}
+#installBtn{background:#0d9488!important}
+.wchip.bk{background:#e2136e}.wchip.ng{background:#ea580c}.wchip.xx{background:#3b4a78}
+.tag.requested{background:#d97706}.tag.ready{background:#0284c7}.tag.finished{background:#7c3aed}.tag.approved,.tag.paid{background:#059669}.tag.rejected{background:#e11d48}.tag.unusable{background:#64748b}
+.newpill,.nbadge{background:#e11d48}
 </style>
 </head>
 <body><div class="wrap" id="app"></div>
@@ -286,6 +389,7 @@ function login(){
  $("#signup").onclick=()=>go("createUserWithEmailAndPassword");$("#signin").onclick=()=>go("signInWithEmailAndPassword");
 }
 
+const PRESETS=[["🦁","linear-gradient(135deg,#f59e0b,#ea580c)"],["🐯","linear-gradient(135deg,#fb923c,#dc2626)"],["🦊","linear-gradient(135deg,#f97316,#be123c)"],["🐼","linear-gradient(135deg,#64748b,#1e293b)"],["🦄","linear-gradient(135deg,#ec4899,#8b5cf6)"],["🚀","linear-gradient(135deg,#6366f1,#0ea5e9)"],["⭐","linear-gradient(135deg,#facc15,#f59e0b)"],["🔥","linear-gradient(135deg,#f43f5e,#f97316)"],["💎","linear-gradient(135deg,#06b6d4,#3b82f6)"],["🎯","linear-gradient(135deg,#10b981,#0d9488)"]];
 function user(u){
  const name=u.email.split("@")[0];let T=[],W=[],B=[],M=[],profile=null,phone=null,phoneLoaded=false,rate=0,aboutText="",view="home";
  const seenKey="chatSeen_"+u.uid;
@@ -297,17 +401,29 @@ function user(u){
  const reserved=()=>W.filter(w=>["requested","paid"].includes(w.status)).reduce((s,w)=>s+(Number(w.amount)||0),0);
  const balance=()=>Math.max(0,totalEarned()-reserved());
  let wdMethod="বিকাশ";
+ let avOpen=false;
+ const avKey="avatar_"+u.uid;
+ const myAvatar=()=>{const a=profile&&profile.avatar;if(a)return a;try{return localStorage.getItem(avKey)||""}catch(e){return ""}};
+ const avStyle=a=>{if(a&&a.startsWith("p:")){const q=PRESETS[+a.slice(2)];if(q)return `style="background:${q[1]}"`}return ""};
+ const avInner=a=>{if(a&&a.startsWith("data:image/"))return `<img alt="" src="${esc(a)}">`;if(a&&a.startsWith("p:")){const q=PRESETS[+a.slice(2)];if(q)return `<span class="emo">${q[0]}</span>`}return esc((name||"?").charAt(0).toUpperCase())};
+ const setAvatar=async val=>{try{if(val)localStorage.setItem(avKey,val);else localStorage.removeItem(avKey)}catch(e){}
+  try{await profiles.doc(u.uid).set({avatar:val},{merge:true});toast(val?"প্রোফাইল ছবি Save হয়েছে":"প্রোফাইল ছবি সরানো হয়েছে")}catch(e){toast("ছবি শুধু এই ডিভাইসে Save হয়েছে")}
+  draw()};
+ const fileToAvatar=file=>new Promise((res,rej)=>{if(!file||!/^image\//.test(file.type))return rej(new Error("শুধু ছবির ফাইল দিন"));const fr=new FileReader();fr.onerror=()=>rej(new Error("ছবি পড়া যায়নি"));fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("ছবি পড়া যায়নি"));im.onload=()=>{const S=192,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);res(c.toDataURL("image/jpeg",.82))};im.src=fr.result};fr.readAsDataURL(file)});
  const hv={cur:"home",d:0};
  try{history.replaceState({v:"home",d:0},"")}catch(e){}
  window.onpopstate=e=>{const st=e.state||{};view=st.v||"home";hv.cur=view;hv.d=st.d||0;draw();window.scrollTo(0,0)};
  const histSync=()=>{if(view===hv.cur)return;hv.cur=view;try{if(view==="home"){if(hv.d>0){const d=hv.d;hv.d=0;history.go(-d)}}else{hv.d++;history.pushState({v:view,d:hv.d},"")}}catch(e){}};
  const draw=()=>{
   histSync();
-  let h=`<div class="top uhead"><div class="who"><div class="avatar">${esc((name||"?").charAt(0).toUpperCase())}</div><div><b>${esc(name)}</b><span>Task Hub সদস্য</span></div></div><div class="ctrl"><button class="g" id="menu">☰ Menu</button><button class="logout-btn" id="logout">Logout</button></div></div>`;
+  let h=`<div class="top uhead"><button class="who" id="menu" aria-label="প্রোফাইল"><div class="avatar" ${avStyle(myAvatar())}>${avInner(myAvatar())}</div><div class="wt"><b>${esc(name)}</b><span>প্রোফাইল দেখুন ›</span></div></button><div class="ctrl"><button class="logout-btn" id="logout">Logout</button></div></div>`;
   if(phoneLoaded&&!phone&&(view==="home"||view==="menu"))h+=`<div class="card phone-card"><h3>🔒 আপনার Account Safe রাখুন</h3><p>আপনার account নিরাপদ রাখার জন্য এখনই আপনার মোবাইল নম্বর add করুন।</p><input id="phoneIn" inputmode="numeric" placeholder="01XXXXXXXXX"><button class="ok" id="savePhone">নম্বর Save করুন</button></div>`;
   if(view==="menu"){
-   h+=`<div class="card menu-card"><div class="stats"><div><h2>${T.filter(t=>t.status==="approved").length}</h2><p>সম্পূর্ণ কাজ</p></div><div><h2>${T.filter(t=>["requested","ready","finished"].includes(t.status)).length}</h2><p>চলমান কাজ</p></div><div><h2>${T.filter(t=>t.status==="rejected").length}</h2><p>রিজেক্ট</p></div></div>
-   <div class="note"><p>মোট আয় (কাজ + রেফারেল)</p><div class="money">${money(totalEarned())}</div><p>উত্তোলনযোগ্য ব্যালেন্স</p><div class="money">${money(balance())}</div></div>
+   const a=myAvatar();const since=profile&&profile.createdAt?new Date(profile.createdAt).toLocaleDateString("en-GB"):"—";
+   h+=`<div class="profile-hero"><div class="ph-av"><div class="avatar xl" ${avStyle(a)}>${avInner(a)}</div><button class="ph-edit" id="avEdit" aria-label="ছবি বদলান">✎</button></div><h2>${esc(name)}</h2><div class="ph-chips"><span class="chip">📞 ${phone?esc(phone):"নম্বর দেওয়া হয়নি"}</span><span class="chip">🗓 সদস্য: ${since}</span></div></div>`;
+   if(avOpen)h+=`<div class="card av-card"><h3>🖼 প্রোফাইল ছবি বেছে নিন</h3><div class="av-grid">${PRESETS.map((q,i)=>`<button type="button" class="av-opt ${a==="p:"+i?"on":""}" data-av="p:${i}" style="background:${q[1]}" aria-label="ছবি ${i+1}">${q[0]}</button>`).join("")}</div><input type="file" id="avFile" accept="image/*" hidden><button id="avUpload">📷 নিজের ছবি দিন</button>${a?`<button class="g" id="avClear">↺ ছবি সরিয়ে ফেলুন</button>`:""}<p class="small">আপনার ছবি ছোট করে সেভ হয়, তাই দ্রুত লোড হবে।</p></div>`;
+   h+=`<div class="wallet"><div class="w-top">💼 উত্তোলনযোগ্য ব্যালেন্স</div><div class="w-amt">${money(balance())}</div><div class="w-stats"><div><b>${money(totalEarned())}</b><span>মোট আয়</span></div><div><b>${money(referralEarned())}</b><span>রেফারেল বোনাস</span></div><div><b>${money(reserved())}</b><span>Withdraw হয়েছে</span></div></div></div>
+   <div class="card menu-card"><div class="stats"><div><h2>${T.filter(t=>t.status==="approved").length}</h2><p>সম্পূর্ণ কাজ</p></div><div><h2>${T.filter(t=>["requested","ready","finished"].includes(t.status)).length}</h2><p>চলমান কাজ</p></div><div><h2>${T.filter(t=>t.status==="rejected").length}</h2><p>রিজেক্ট</p></div></div>
    <div class="menu-grid"><button id="withdraw"><span class="ti">💸</span><b>Withdraw</b><small>টাকা তুলুন</small></button><button id="refer"><span class="ti">🎁</span><b>Refer</b><small>বন্ধুকে আনুন, বোনাস পান</small></button><button id="history"><span class="ti">🧾</span><b>ইতিহাস</b><small>আয় ও Withdraw</small></button><button id="learn"><span class="ti">🎓</span><b>কাজ শিখুন</b><small>ভিডিও গাইড</small></button><button id="about" class="wide"><span class="ti">ℹ️</span><b>আমাদের সম্পর্কে</b><small>Task Hub সম্পর্কে জানুন</small></button></div><button class="g" id="back">← Back</button></div>`;
    h+=`<div class="card"><h3>আপনার কাজের অবস্থা</h3>${T.length?T.slice().reverse().map(t=>`<div class="row"><span>কাজ ${t.n||""}</span>${tag(t.status)}<b>${t.status==="approved"?money(t.paidAmount):""}</b></div>`).join(""):"<p>এখনো কোনো কাজ নেই।</p>"}</div>`;
   }else if(view==="refer"){
@@ -341,13 +457,12 @@ function user(u){
   }else if(view==="history"){
    h+=`<div class="card"><h2>আয় ও Withdraw ইতিহাস</h2><h3>কাজের আয়</h3>${T.filter(t=>t.status==="approved").length?T.filter(t=>t.status==="approved").map(t=>`<div class="row"><span>কাজ ${t.n||""}</span><b>${money(t.paidAmount)}</b></div>`).join(""):"<p>এখনো কোনো আয় নেই।</p>"}<h3 style="margin-top:18px">রেফারেল বোনাস</h3>${B.length?B.slice().reverse().map(b=>`<div class="row"><span>বন্ধুর সফল কাজ</span><b>${money(b.amount)}</b></div>`).join(""):"<p>এখনো কোনো রেফারেল বোনাস নেই।</p>"}<h3 style="margin-top:18px">Withdraw অনুরোধ</h3>${W.length?W.slice().reverse().map(w=>`<div class="row"><div><b>${money(w.amount)}</b><p class="small">${esc(w.method)} · ${esc(w.number)}</p></div>${tag(w.status)}</div>`).join(""):"<p>কোনো Withdraw অনুরোধ নেই।</p>"}<button class="g" id="back">← Back</button></div>`;
   }else{
-   h+=`<div class="wallet"><div class="w-top">💼 উত্তোলনযোগ্য ব্যালেন্স</div><div class="w-amt">${money(balance())}</div><div class="w-stats"><div><b>${money(totalEarned())}</b><span>মোট আয়</span></div><div><b>${T.filter(t=>t.status==="approved").length}</b><span>সম্পূর্ণ কাজ</span></div><div><b>${T.filter(t=>["requested","ready","finished"].includes(t.status)).length}</b><span>চলমান</span></div></div><button id="withdraw" class="w-btn">💸 Withdraw করুন</button></div>`;
    h+=`<div class="card home-card"><h2 class="home-heading">আপনি কী করতে চান?</h2>
    <div class="task-price-line"><span class="task-price-chip">✦ প্রতিটি কাজ ${money(rate)}</span></div>
-   <div class="home-actions"><button id="ask" ${T.some(t=>["requested","ready"].includes(t.status))?"disabled":""}><span class="ti">✦</span><b>তথ্য নিন</b><small>নতুন কাজ শুরু করুন</small></button><button class="g" id="contact"><span class="ti">✉</span><b>যোগাযোগ${hasNew()?" 🔴":""}</b><small>Admin-কে মেসেজ করুন</small></button></div></div>`;
+   <div class="home-actions"><button id="ask" ${T.some(t=>["requested","ready"].includes(t.status))?"disabled":""}>${T.some(t=>t.status==="ready")?'<em class="nbadge">নতুন তথ্য</em>':""}<span class="ti">✦</span><b>তথ্য নিন</b><small>নতুন কাজ শুরু করুন</small></button><button class="g" id="contact">${hasNew()?'<em class="nbadge">NEW</em>':""}<span class="ti">✉</span><b>যোগাযোগ</b><small>Admin-কে মেসেজ করুন</small></button></div></div>`;
    const cur=T.filter(t=>["requested","ready"].includes(t.status)).slice(-1)[0];
    if(cur&&cur.status==="requested")h+=`<div class="card"><h3>⏳ অপেক্ষা করুন</h3><p>আপনার অনুরোধ পাঠানো হয়েছে। তথ্য এলে এখানে দেখতে পাবেন।</p></div>`;
-   if(cur&&cur.status==="ready")h+=`<div class="card"><h3>কাজ ${cur.n} এর তথ্য</h3>${(cur.items||[]).map(x=>`<div class="row"><div><span>${esc(x.k)} = </span><b>${esc(x.v)}</b></div><button class="g" style="width:auto" data-copy="${esc(x.v)}">কপি</button></div>`).join("")}<button class="ok" id="done">কাজ শেষ</button><button class="no" id="notwork">❌ এই কাজটি করবো না</button></div>`;
+   if(cur&&cur.status==="ready")h+=`<div class="card"><h3>কাজ ${cur.n} এর তথ্য <span class="newpill">🔔 নতুন তথ্য</span></h3>${(cur.items||[]).map(x=>`<div class="row"><div><span>${esc(x.k)} = </span><b>${esc(x.v)}</b></div><button class="g" style="width:auto" data-copy="${esc(x.v)}">কপি</button></div>`).join("")}<button class="ok" id="done">কাজ শেষ</button><button class="no" id="notwork">❌ এই কাজটি করবো না</button></div>`;
    const fin=T.filter(t=>t.status==="finished").slice(-1)[0];if(fin)h+=`<div class="card"><h3>কাজ ${fin.n} যাচাই চলছে</h3><p>Admin যাচাই করার পর আপনার আয় যোগ হবে।</p></div>`;
   }
   const kept=keep();app.innerHTML=h;restore(kept);const cbx=$("#chatBox");if(cbx)cbx.scrollTop=cbx.scrollHeight;
@@ -366,6 +481,11 @@ function user(u){
   if($("#about"))$("#about").onclick=()=>{view="about";draw()};
   if($("#learn"))$("#learn").onclick=()=>{view="learn";draw()};
   if($("#refer"))$("#refer").onclick=()=>{view="refer";draw()};
+  if($("#avEdit"))$("#avEdit").onclick=()=>{avOpen=!avOpen;draw()};
+  document.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>setAvatar(b.dataset.av));
+  if($("#avUpload"))$("#avUpload").onclick=()=>$("#avFile").click();
+  if($("#avFile"))$("#avFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setAvatar(await fileToAvatar(f))}catch(x){toast(errText(x))}};
+  if($("#avClear"))$("#avClear").onclick=()=>setAvatar("");
   document.querySelectorAll("[data-method]").forEach(b=>b.onclick=()=>{wdMethod=b.dataset.method;$("#method").value=wdMethod;document.querySelectorAll("[data-method]").forEach(x=>x.classList.toggle("on",x===b))});
   if($("#requestWithdraw"))$("#requestWithdraw").onclick=async()=>{
    const amount=Number($("#amount").value),method=$("#method").value,number=$("#number").value.trim();
@@ -518,7 +638,8 @@ function admin(){
  };
  const draw=()=>{
   const list=T.filter(t=>(t.name||"").toLowerCase().includes(query.toLowerCase()));
-  const topbar=`<div class="top uhead"><div class="who"><div class="avatar a-admin">A</div><div><b>Admin Panel</b><span>Task Hub কন্ট্রোল রুম</span></div></div><div class="ctrl"><button class="g" id="amenu">☰ Menu${unreadTotal()?" 🔴":""}</button><button class="logout-btn" id="logout">Logout</button></div></div>`;
+  const anyNew=()=>unreadTotal()>0||T.some(x=>x.status==="requested"||x.status==="finished")||W.some(w=>w.status==="requested");
+  const topbar=`<div class="top uhead"><div class="who"><div class="avatar a-admin">A</div><div><b>Admin Panel</b><span>Task Hub কন্ট্রোল রুম</span></div></div><div class="ctrl"><button class="g" id="amenu">☰ Menu${anyNew()?'<i class="ndot"></i>':""}</button><button class="logout-btn" id="logout">Logout</button></div></div>`;
   if(view!=="home"){
    const kept=keep();app.innerHTML=topbar+viewHtml();restore(kept);const cbx=$("#chatBox");if(cbx)cbx.scrollTop=cbx.scrollHeight;
    $("#logout").onclick=()=>auth.signOut();
@@ -540,11 +661,11 @@ function admin(){
   app.innerHTML=topbar+`
   <div class="card dash"><h3>📊 ওভারভিউ</h3><div class="dgrid">
    <button class="dtile d1" data-nav="users"><b>${U.length}</b><span>👥 Users</span></button>
-   <button class="dtile d2" data-nav="requests"><b>${T.filter(t=>t.status==="requested").length}</b><span>🙋 তথ্য চেয়েছে</span></button>
-   <button class="dtile d3" data-nav="pending"><b>${T.filter(t=>t.status==="finished").length}</b><span>⏳ Pending</span></button>
-   <button class="dtile d4" data-nav="withdraws"><b>${W.filter(w=>w.status==="requested").length}</b><span>💸 Withdraw</span></button>
+   <button class="dtile d2" data-nav="requests">${T.some(t=>t.status==="requested")?'<i class="ndot"></i>':""}<b>${T.filter(t=>t.status==="requested").length}</b><span>🙋 তথ্য চেয়েছে</span></button>
+   <button class="dtile d3" data-nav="pending">${T.some(t=>t.status==="finished")?'<i class="ndot"></i>':""}<b>${T.filter(t=>t.status==="finished").length}</b><span>⏳ Pending</span></button>
+   <button class="dtile d4" data-nav="withdraws">${W.some(w=>w.status==="requested")?'<i class="ndot"></i>':""}<b>${W.filter(w=>w.status==="requested").length}</b><span>💸 Withdraw</span></button>
    <button class="dtile d5" data-nav="accepted"><b>${T.filter(t=>t.status==="approved").length}</b><span>✅ Accepted</span></button>
-   <button class="dtile d6" data-nav="chats"><b>${unreadTotal()}</b><span>💬 নতুন মেসেজ</span></button>
+   <button class="dtile d6" data-nav="chats">${unreadTotal()>0?'<i class="ndot"></i>':""}<b>${unreadTotal()}</b><span>💬 নতুন মেসেজ</span></button>
   </div></div>
   <div class="card"><h3>⚙️ প্রতি কাজের মূল্য নির্ধারণ</h3><p>Login করার পর সবাই এই মূল্য দেখতে পাবে।</p><input id="rate" type="number" min="0" step="1" value="${rate}" placeholder="প্রতি কাজের টাকা"><button id="saveRate">মূল্য Save করুন</button><p>বর্তমান মূল্য: <b class="money">${money(rate)}</b></p></div>
   <div class="card"><h3>📝 আমাদের সম্পর্কে — লেখা সম্পাদনা</h3><p>এখানে যা লিখবে, User page-এর মেনুতে “আমাদের সম্পর্কে” অংশে সেটাই দেখাবে।</p><textarea id="aboutText" placeholder="এখানে আমাদের সম্পর্কে লেখা লিখুন...">${esc(aboutText)}</textarea><button id="saveAbout">লেখা Save করুন</button></div>
