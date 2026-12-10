@@ -492,7 +492,7 @@ auth.onAuthStateChanged(u=>{clearSubs();if(!u)login();else if(u.email===ADMIN)ad
 
 function learnVideoHtml(){
  const m=String(LEARN_VIDEO||"").trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
- if(m)return `<iframe class="learn-video" src="https://www.youtube.com/embed/${m[1]}?rel=0&playsinline=1" title="কাজ শিখুন" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+ if(m)return `<iframe class="learn-video" src="https://youtube.com/watch?v=bkFVYcQM8I8&si=wrK53NNMGHaAcw0t" title="কাজ শিখুন" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
  return `<video class="learn-video" controls playsinline preload="metadata"><source src="kaj-shikhun.mp4" type="video/mp4">আপনার ব্রাউজার ভিডিও চালাতে পারছে না।</video>`;
 }
 function login(){
