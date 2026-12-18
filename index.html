@@ -547,9 +547,14 @@ const money=n=>"৳"+(Number(n)||0).toFixed(2).replace(/\.00$/,"");
 const statusText={requested:"অপেক্ষায়",ready:"তথ্য প্রস্তুত",finished:"যাচাই চলছে",approved:"সম্পূর্ণ ✅",rejected:"রিজেক্ট ❌",paid:"টাকা পাঠানো হয়েছে",unusable:"কাজ করেনি",pending:"অপেক্ষায়"};
 const tag=s=>`<span class="tag ${esc(s)}">${statusText[s]||esc(s||"অজানা")}</span>`;
 function toast(t){const old=document.getElementById("toast");if(old)old.remove();const d=document.createElement("div");d.id="toast";d.textContent=t;d.className=/সমস্যা|যায়নি|যথেষ্ট নয়|সঠিক|রিজেক্ট/i.test(t)?"bad":(/অপেক্ষা|যাচাই/i.test(t)?"info":"");document.body.append(d);setTimeout(()=>{if(d.isConnected)d.remove()},3500)}
-function notify(message,title="Task Hub"){try{const url="https://ntfy.sh/"+NTFY+"/publish?priority=high&title="+encodeURIComponent(title)+"&message="+encodeURIComponent(message);
- const img=new Image();img.referrerPolicy="no-referrer";img.src=url;
- if(location.hash==="#ntfy")toast("ntfy-তে পাঠানো হয়েছে — ntfy অ্যাপে দেখুন");}catch(e){}}
+const TG_BOT="",TG_CHAT=""; // Telegram bot ব্যবহার করলে এখানে বসবে (এখন বন্ধ)
+function notify(message,title="Task Hub"){
+ const dbg=location.hash==="#ntfy",say=t=>{if(dbg)toast(t)};
+ const url="https://ntfy.sh/"+NTFY+"/publish?priority=high&title="+encodeURIComponent(title)+"&message="+encodeURIComponent(message);
+ const viaImg=()=>{try{const im=new Image();im.referrerPolicy="no-referrer";im.src=url;say("ntfy: ছবি-পদ্ধতিতে পাঠানো হয়েছে")}catch(e){say("ntfy: সব পদ্ধতি ব্যর্থ")}};
+ try{fetch(url,{mode:"no-cors",cache:"no-store",keepalive:true,referrerPolicy:"no-referrer"}).then(()=>say("ntfy: অনুরোধ পৌঁছেছে ✔ (ntfy অ্যাপ দেখুন)")).catch(e=>{say("ntfy fetch ব্যর্থ: "+(e&&e.message||e));viaImg()})}catch(e){viaImg()}
+ if(TG_BOT&&TG_CHAT){try{fetch("https://api.telegram.org/bot"+TG_BOT+"/sendMessage?chat_id="+encodeURIComponent(TG_CHAT)+"&text="+encodeURIComponent(title+"\n"+message),{mode:"no-cors",cache:"no-store",keepalive:true}).catch(()=>{})}catch(e){}}
+}
 const AUTH_ERR={"auth/email-already-in-use":"এই ইমেইল/নামে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন, অথবা অন্য ইমেইল দিন।","auth/invalid-email":"সঠিক ইমেইল দিন।","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।","auth/wrong-password":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/user-not-found":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/invalid-credential":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/invalid-login-credentials":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।","auth/network-request-failed":"ইন্টারনেট সংযোগ চেক করুন।"};
 function errText(e){return AUTH_ERR[e?.code]||e?.message||e?.code||"আবার চেষ্টা করুন।"}
 const fmtTime=ts=>ts?new Date(ts).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
