@@ -547,12 +547,17 @@ const money=n=>"৳"+(Number(n)||0).toFixed(2).replace(/\.00$/,"");
 const statusText={requested:"অপেক্ষায়",ready:"তথ্য প্রস্তুত",finished:"যাচাই চলছে",approved:"সম্পূর্ণ ✅",rejected:"রিজেক্ট ❌",paid:"টাকা পাঠানো হয়েছে",unusable:"কাজ করেনি",pending:"অপেক্ষায়"};
 const tag=s=>`<span class="tag ${esc(s)}">${statusText[s]||esc(s||"অজানা")}</span>`;
 function toast(t){const old=document.getElementById("toast");if(old)old.remove();const d=document.createElement("div");d.id="toast";d.textContent=t;d.className=/সমস্যা|যায়নি|যথেষ্ট নয়|সঠিক|রিজেক্ট/i.test(t)?"bad":(/অপেক্ষা|যাচাই/i.test(t)?"info":"");document.body.append(d);setTimeout(()=>{if(d.isConnected)d.remove()},3500)}
-const TG_BOT="",TG_CHAT=""; // Telegram bot ব্যবহার করলে এখানে বসবে (এখন বন্ধ)
+const TG_BOT="9289395616:AAGv-h-hOXxPa2Ip702iq2rr6g5pXLwlsk0",TG_CHAT="8428901225"; // Admin-এর Telegram বট
 function notify(message,title="Task Hub"){
- const dbg=location.hash==="#ntfy";
- const u="https://ntfy.sh/"+NTFY+"/publish?message="+encodeURIComponent("🔔 "+title+": "+message);
- try{const f=document.createElement("iframe");f.style.cssText="position:fixed;width:1px;height:1px;border:0;opacity:0;pointer-events:none;left:-9px;top:-9px";f.setAttribute("aria-hidden","true");f.referrerPolicy="no-referrer";f.src=u;document.body.appendChild(f);setTimeout(()=>{try{f.remove()}catch(e){}},8000);if(dbg)toast("ntfy: লিংক খোলা হয়েছে — ntfy অ্যাপ দেখুন")}catch(e){if(dbg)toast("ntfy ব্যর্থ: "+(e&&e.message||e))}
- if(TG_BOT&&TG_CHAT){try{fetch("https://api.telegram.org/bot"+TG_BOT+"/sendMessage?chat_id="+encodeURIComponent(TG_CHAT)+"&text="+encodeURIComponent(title+"\n"+message),{mode:"no-cors",cache:"no-store",keepalive:true}).catch(()=>{})}catch(e){}}
+ const dbg=location.hash==="#ntfy",say=t=>{if(dbg)toast(t)};
+ const txt="🔔 "+title+"\n"+message;
+ const nt="https://ntfy.sh/"+NTFY+"/publish?message="+encodeURIComponent("🔔 "+title+": "+message);
+ const tg="https://api.telegram.org/bot"+TG_BOT+"/sendMessage?chat_id="+encodeURIComponent(TG_CHAT)+"&text="+encodeURIComponent(txt);
+ const frame=u=>{try{const f=document.createElement("iframe");f.style.cssText="position:fixed;width:1px;height:1px;border:0;opacity:0;pointer-events:none;left:-9px;top:-9px";f.setAttribute("aria-hidden","true");f.referrerPolicy="no-referrer";f.src=u;document.body.appendChild(f);setTimeout(()=>{try{f.remove()}catch(e){}},8000)}catch(e){}};
+ const img=u=>{try{const im=new Image();im.referrerPolicy="no-referrer";im.src=u}catch(e){}};
+ const blind=u=>{try{fetch(u,{mode:"no-cors",cache:"no-store",keepalive:true,referrerPolicy:"no-referrer"}).catch(()=>img(u))}catch(e){img(u)}};
+ (async()=>{try{const r=await fetch(tg,{cache:"no-store",keepalive:true,referrerPolicy:"no-referrer"});const j=await r.json().catch(()=>({}));say(r.ok&&j.ok?"Telegram ✔ গেছে — বট দেখুন":"Telegram ✖ "+r.status+" "+(j.description||""));if(!(r.ok&&j.ok)){blind(tg)}}catch(e){say("Telegram সরাসরি যায়নি ("+(e&&e.message||e)+") — অন্য পদ্ধতি");blind(tg);setTimeout(()=>frame(tg),1200)}})();
+ frame(nt);
 }
 const AUTH_ERR={"auth/email-already-in-use":"এই ইমেইল/নামে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন, অথবা অন্য ইমেইল দিন।","auth/invalid-email":"সঠিক ইমেইল দিন।","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।","auth/wrong-password":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/user-not-found":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/invalid-credential":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/invalid-login-credentials":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।","auth/network-request-failed":"ইন্টারনেট সংযোগ চেক করুন।"};
 function errText(e){return AUTH_ERR[e?.code]||e?.message||e?.code||"আবার চেষ্টা করুন।"}
