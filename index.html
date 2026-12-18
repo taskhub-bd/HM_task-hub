@@ -550,9 +550,13 @@ function toast(t){const old=document.getElementById("toast");if(old)old.remove()
 const TG_BOT="",TG_CHAT=""; // Telegram bot ব্যবহার করলে এখানে বসবে (এখন বন্ধ)
 function notify(message,title="Task Hub"){
  const dbg=location.hash==="#ntfy",say=t=>{if(dbg)toast(t)};
- const url="https://ntfy.sh/"+NTFY+"/publish?priority=high&title="+encodeURIComponent(title)+"&message="+encodeURIComponent(message);
- const viaImg=()=>{try{const im=new Image();im.referrerPolicy="no-referrer";im.src=url;say("ntfy: ছবি-পদ্ধতিতে পাঠানো হয়েছে")}catch(e){say("ntfy: সব পদ্ধতি ব্যর্থ")}};
- try{fetch(url,{mode:"no-cors",cache:"no-store",keepalive:true,referrerPolicy:"no-referrer"}).then(()=>say("ntfy: অনুরোধ পৌঁছেছে ✔ (ntfy অ্যাপ দেখুন)")).catch(e=>{say("ntfy fetch ব্যর্থ: "+(e&&e.message||e));viaImg()})}catch(e){viaImg()}
+ const base="https://ntfy.sh/"+NTFY+"/publish?";
+ const full=base+"priority=high&title="+encodeURIComponent(title)+"&message="+encodeURIComponent(message);
+ const plain=base+"message="+encodeURIComponent("🔔 "+title+": "+message);
+ const viaImg=u=>{try{const im=new Image();im.referrerPolicy="no-referrer";im.src=u}catch(e){}};
+ const blind=u=>{try{fetch(u,{mode:"no-cors",cache:"no-store",keepalive:true,referrerPolicy:"no-referrer"}).catch(()=>viaImg(u))}catch(e){viaImg(u)}};
+ const send=async(u,n)=>{try{const r=await fetch(u,{cache:"no-store",keepalive:true,referrerPolicy:"no-referrer"});const t=await r.text().catch(()=>"");say("ntfy "+r.status+(r.ok?" ✔ গেছে":" ✖ ")+" "+t.slice(0,100));if(!r.ok&&n===0)send(plain,1)}catch(e){say("ntfy সরাসরি যায়নি ("+(e&&e.message||e)+") — অন্য পদ্ধতি");blind(n===0?full:plain);if(n===0)setTimeout(()=>blind(plain),1500)}};
+ send(full,0);
  if(TG_BOT&&TG_CHAT){try{fetch("https://api.telegram.org/bot"+TG_BOT+"/sendMessage?chat_id="+encodeURIComponent(TG_CHAT)+"&text="+encodeURIComponent(title+"\n"+message),{mode:"no-cors",cache:"no-store",keepalive:true}).catch(()=>{})}catch(e){}}
 }
 const AUTH_ERR={"auth/email-already-in-use":"এই ইমেইল/নামে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন, অথবা অন্য ইমেইল দিন।","auth/invalid-email":"সঠিক ইমেইল দিন।","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।","auth/wrong-password":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/user-not-found":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/invalid-credential":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/invalid-login-credentials":"ইমেইল/নাম বা পাসওয়ার্ড ভুল।","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।","auth/network-request-failed":"ইন্টারনেট সংযোগ চেক করুন।"};
