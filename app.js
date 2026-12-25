@@ -26,6 +26,7 @@ const NTFY="taskhub-378bb-k7x2q9m4w8"; // ntfy app এ এই topic subscribe �
 /* ================================= */
 firebase.initializeApp(CFG);
 // ---- Firebase চালু করা এবং Firestore এর collection (ডাটার তাক) গুলোর নাম ----
+var minW=50;
 const auth=firebase.auth(),db=firebase.firestore(),tasks=db.collection("tasks");
 const withdrawals=db.collection("withdrawals"),settings=db.collection("settings"),messages=db.collection("messages"),contacts=db.collection("contacts"),blocked=db.collection("blocked"),msgfiles=db.collection("msgfiles"),presence=db.collection("presence");
 const notices=db.collection("notices");let pendingName="";
