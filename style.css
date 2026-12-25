@@ -49,7 +49,7 @@ input:focus,select:focus,textarea:focus{border-color:#51c9ee;box-shadow:0 0 0 3p
 .home-heading{font-size:22px;font-weight:850;margin-bottom:16px}
 .home-actions{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .home-actions button{margin:0;min-height:62px;font-size:16px}
-.task-price-line{display:flex;justify-content:flex-end;margin:-3px 0 14px}
+.task-price-line{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin:-3px 0 14px}
 .task-price-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #50d9e855;background:linear-gradient(110deg,#123d4a,#183c59);color:#9ff5ed;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;box-shadow:0 5px 15px #00131c66}
 .menu-card{padding:20px}
 .menu-card>button{margin:7px 0}
@@ -126,7 +126,7 @@ button:disabled{filter:grayscale(.35);box-shadow:none}
 button.g{background:linear-gradient(135deg,#2e4170,#1f2c4d);border:1px solid #9db7ff40;box-shadow:0 6px 16px #02081766,inset 0 1px 0 #ffffff1f}
 button.ok{background:linear-gradient(115deg,#059669,#10b981 55%,#34d399);box-shadow:0 10px 24px #10b98150,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022}
 button.no,.logout-btn{background:linear-gradient(115deg,#e11d48,#f43f5e 60%,#fb7185)!important;box-shadow:0 10px 24px #f43f5e50,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022!important;border:1px solid #ffffff2e!important}
-#ask{background:linear-gradient(115deg,#7c3aed,#ec4899 55%,#f59e0b);box-shadow:0 12px 28px #ec489950,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022}
+#ask{background:linear-gradient(115deg,#7c3aed,#ec4899 55%,#f59e0b);box-shadow:0 12px 28px #ec489950,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022}#ask2{background:linear-gradient(115deg,#7c3aed,#ec4899 55%,#f59e0b);box-shadow:0 12px 28px #ec489950,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022}
 #contact{background:linear-gradient(115deg,#0284c7,#22d3ee);border:1px solid #ffffff2e;box-shadow:0 10px 24px #22d3ee40,inset 0 1px 0 #ffffff47}
 #withdraw{background:linear-gradient(115deg,#f59e0b,#f97316 55%,#ef4444);box-shadow:0 10px 24px #f9731650,inset 0 1px 0 #ffffff47,inset 0 -2px 0 #00000022}
 #history{background:linear-gradient(115deg,#0ea5e9,#6366f1);border:1px solid #ffffff2e;box-shadow:0 10px 24px #6366f150,inset 0 1px 0 #ffffff47}
@@ -303,7 +303,7 @@ button.who .avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%}
 .wrap.still .profile-hero{animation:none!important}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
 @media (hover:hover){button:hover{filter:brightness(1.08)}}
-#ask:disabled{opacity:1;filter:none;cursor:not-allowed;background:linear-gradient(115deg,#34364f,#2a3d44);box-shadow:none;border-color:#ffffff1f}
+#ask:disabled{opacity:1;filter:none;cursor:not-allowed;background:linear-gradient(115deg,#34364f,#2a3d44);box-shadow:none;border-color:#ffffff1f}#ask2:disabled{opacity:1;filter:none;cursor:not-allowed;background:linear-gradient(115deg,#34364f,#2a3d44);box-shadow:none;border-color:#ffffff1f}
 #ask:disabled .ti,#ask:disabled b,#ask:disabled small{opacity:.55}
 /* ================= v4: একরঙা প্রফেশনাল বাটন ================= */
 button{-webkit-tap-highlight-color:transparent;background:#0d9488!important;border:1px solid #00000022!important;border-radius:14px;box-shadow:0 4px 12px #00000059,inset 0 -2px 0 #00000026!important;text-shadow:none!important;font-weight:700;letter-spacing:.2px}
@@ -314,9 +314,9 @@ button.ok{background:#059669!important}
 button.no,.logout-btn{background:#e11d48!important;border:1px solid #00000022!important}
 button.who{background:#12303a!important;border:1px solid #6ee7d433!important;box-shadow:0 4px 12px #00000059!important}
 button.g[data-nav="user"],button.g[data-nav="chat"]{background:#1b3a41!important}
-#ask{background:#7c3aed!important}#contact{background:#0284c7!important}#withdraw{background:#d97706!important}#refer{background:#db2777!important}
+#ask{background:#7c3aed!important}#ask2{background:#7c3aed!important}#contact{background:#0284c7!important}#withdraw{background:#d97706!important}#refer{background:#db2777!important}
 #history{background:#2563eb!important}#about{background:#4f46e5!important}#learn{background:#16a34a!important}#copyReferral{background:#0d9488!important}
-#ask:disabled{background:#2b3a40!important;opacity:1}
+#ask:disabled{background:#2b3a40!important;opacity:1}#ask2:disabled{background:#2b3a40!important;opacity:1}
 .pay-methods .pm.bk{background:#e2136e!important}.pay-methods .pm.ng{background:#ea580c!important}
 .pay-methods .pm.bk.on,.pay-methods .pm.ng.on{box-shadow:0 0 0 3px #ffffff55,0 8px 20px #00000066!important}
 .reqform .sendinfo{background:#0284c7!important}
@@ -457,8 +457,8 @@ details.asec>summary{font-size:17px!important;padding:18px 18px!important}
 .home-actions button .ti{width:38px;height:38px;flex:none;margin:0!important}
 .home-actions button .tx{display:flex;flex-direction:column;gap:1px;text-align:left}
 .home-actions button b{font-size:15px!important}.home-actions button small{font-size:11.5px!important}
-#ask{background:linear-gradient(135deg,#0f766e,#0d9488)!important;border:1px solid #2dd4bf55!important;box-shadow:0 8px 20px -10px #0d9488!important}
-#ask:disabled{opacity:.6}
+#ask{background:linear-gradient(135deg,#0f766e,#0d9488)!important;border:1px solid #2dd4bf55!important;box-shadow:0 8px 20px -10px #0d9488!important}#ask2{background:linear-gradient(135deg,#0f766e,#0d9488)!important;border:1px solid #2dd4bf55!important;box-shadow:0 8px 20px -10px #0d9488!important}
+#ask:disabled{opacity:.6}#ask2:disabled{opacity:.6}
 #contact{background:#14232b!important;border:1px solid #334e5c!important;box-shadow:none!important}
 #contact .ti{background:#ffffff14!important}
 .tgf{position:fixed;right:14px;bottom:110px;z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}
