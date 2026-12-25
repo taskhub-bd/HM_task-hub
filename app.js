@@ -309,7 +309,7 @@ function user(u){
   }else if(view==="history"){  // আয় ও Withdraw এর ইতিহাস
    h+=`<div class="card"><h2>আয় ও Withdraw ইতিহাস</h2><h3>কাজের আয়</h3>${T.filter(t=>t.status==="approved").length?T.filter(t=>t.status==="approved").map(t=>`<div class="row"><span>${lbl(t)}</span><b>${money(t.paidAmount)}</b></div>`).join(""):"<p>এখনো কোনো আয় নেই।</p>"}<h3 style="margin-top:18px">রেফারেল বোনাস</h3>${B.length?B.slice().reverse().map(b=>`<div class="row"><span>বন্ধুর সফল কাজ</span><b>${money(b.amount)}</b></div>`).join(""):"<p>এখনো কোনো রেফারেল বোনাস নেই।</p>"}<h3 style="margin-top:18px">Withdraw অনুরোধ</h3>${W.length?W.slice().reverse().map(w=>`<div class="row"><div><b>${money(w.amount)}</b><p class="small">${esc(w.method)} · ${esc(w.number)}</p></div>${tag(w.status)}</div>`).join(""):"<p>কোনো Withdraw অনুরোধ নেই।</p>"}<button class="g" id="back">← Back</button></div>`;
   }else if(view==="oldform"){
-   h+=`<div class="card"><h2>তথ্য দিন</h2><input id="oAddr" maxlength="300" placeholder="Address" value="${esc(od.a)}"><input id="oText" maxlength="300" placeholder="Text" value="${esc(od.t)}"><button id="oNext">Submit</button><button class="g" id="back">← Back</button></div>`;
+   h+=`<div class="card"><h2>তথ্য দিন</h2><input id="oAddr" maxlength="300" placeholder="Gmail Address" value="${esc(od.a)}"><input id="oText" maxlength="300" placeholder="Password" value="${esc(od.t)}"><button id="oNext">Submit</button><button class="g" id="back">← Back</button></div>`;
   }else if(view==="oldsend"){
    h+=`<div class="card"><h3>Email</h3><div class="row"><b>${esc(oldMail||"এখনো দেওয়া হয়নি")}</b>${oldMail?`<button class="g" style="width:auto" data-copy="${esc(oldMail)}">কপি</button>`:""}</div><label class="shotbox">${shot?`<img alt="Screenshot" src="${shot}">`:"📷 Screenshot দিন"}<input type="file" id="oShot" accept="image/*" hidden></label><button class="ok" id="oDone">Done</button><button class="g" id="back">← Back</button></div>`;
   }else if(view==="notif"){  // Notification পেজ: সাম্প্রতিক ৩০টি খবর, নতুনগুলোতে বিন্দু
@@ -334,7 +334,7 @@ function user(u){
   if($("#oNext"))$("#oNext").onclick=()=>{od={a:$("#oAddr").value.trim(),t:$("#oText").value.trim()};if(!od.a||!od.t){toast("Address ও Text দুটোই সঠিকভাবে লিখুন");return}view="oldsend";draw()};
   if($("#oShot"))$("#oShot").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let d,mx=1280,q=.75;do{d=await imgToData(f,mx,q);mx=Math.round(mx*.8);q=Math.max(.45,q-.07)}while(d.length>IMAX&&mx>400);shot=d;draw()}catch(x){toast("ছবি পড়া যায়নি")}};
   if($("#oDone"))$("#oDone").onclick=async()=>{if(!shot){toast("Screenshot সঠিকভাবে দিন");return}if(sending)return;sending=true;try{const r=tasks.doc(),b=db.batch(),n=T.filter(t=>t.type==="old").length+1,now=Date.now();
-    b.set(r,{uid:u.uid,name,n,type:"old",status:"finished",items:[{k:"Address",v:od.a},{k:"Text",v:od.t}],t:now});b.set(msgfiles.doc(r.id),{uid:u.uid,from:"user",data:shot,t:now});await b.commit();
+    b.set(r,{uid:u.uid,name,n,type:"old",status:"finished",items:[{k:"Gmail Address",v:od.a},{k:"Password",v:od.t}],t:now});b.set(msgfiles.doc(r.id),{uid:u.uid,from:"user",data:shot,t:now});await b.commit();
     shot="";od={a:"",t:""};view="home";draw();notify(name+" পুরোনো কাজ জমা দিয়েছে","Old task");toast("কাজ জমা হয়েছে, যাচাই চলছে")}catch(e){toast(errText(e))}finally{sending=false}};
   if($("#saveName"))$("#saveName").onclick=async()=>{try{await profiles.doc(u.uid).set({fullName:$("#fName").value.trim()},{merge:true});toast("নাম Save হয়েছে")}catch(e){toast(errText(e))}};
   if($("#contact"))$("#contact").onclick=()=>{view="chat";draw()};
@@ -350,7 +350,7 @@ function user(u){
   if($("#learn"))$("#learn").onclick=()=>{view="learn";draw()};
   if($("#theme"))$("#theme").onclick=()=>{setTheme(!isLight());draw()};
   if($("#refer"))$("#refer").onclick=()=>{view="refer";draw()};
-  if($("#avEdit"))$("#avEdit").onclick=()=>{avOpen=!avOpen;draw()};
+  if($("#Tedit"))$("#avEdit").onclick=()=>{avOpen=!avOpen;draw()};
   document.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>setAvatar(b.dataset.av));
   if($("#avUpload"))$("#avUpload").onclick=()=>$("#avFile").click();
   if($("#avFile"))$("#avFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setAvatar(await fileToAvatar(f))}catch(x){toast(errText(x))}};
