@@ -517,7 +517,7 @@ function admin(){
    const top=U.slice().sort((a,b)=>b.earned-a.earned).filter(x=>x.earned>0).slice(0,5);
    const box=(v,l)=>`<div class="sbox"><b>${v}</b><span>${l}</span></div>`;
    return `<div class="card"><h2>📊 পরিসংখ্যান</h2>
-   <h3>আজ</h3><div class="sgrid">${box(td.users,"নতুন ইউজার")}${box(td.acc,"Accept কাজ")}${box(money(td.paid),"দেওয়া হয়েছে (কাজ+বোনাস)")}${box(money(td.wd),"Withdraw Paid")}</div>
+   <h3>আজ</h3><div class="sgrid">${box(new Set(T.filter(t=>t.status==="approved"&&new Date(t.approvedAt||0).toDateString()===new Date().toDateString()).map(t=>t.uid)).size,"জন আজ কাজ শেষ করেছে")}${box(td.users,"নতুন ইউজার")}${box(td.acc,"Accept কাজ")}${box(money(td.paid),"দেওয়া হয়েছে (কাজ+বোনাস)")}${box(money(td.wd),"Withdraw Paid")}</div>
    <h3>শেষ ৭ দিনে Accept করা কাজ</h3><div class="bars">${days.map(d=>`<div class="bar"><i style="height:${Math.round(d.acc*100/mx)}%"></i><em>${d.acc}</em><span>${d.lb}</span></div>`).join("")}</div>
    <div class="note"><div class="row"><span>৭ দিনে নতুন ইউজার</span><b>${days.reduce((s,d)=>s+d.users,0)}</b></div><div class="row"><span>৭ দিনে Accept কাজ</span><b>${days.reduce((s,d)=>s+d.acc,0)}</b></div><div class="row"><span>৭ দিনে দেওয়া টাকা</span><b>${money(days.reduce((s,d)=>s+d.paid,0))}</b></div><div class="row"><span>৭ দিনে Withdraw Paid</span><b>${money(days.reduce((s,d)=>s+d.wd,0))}</b></div></div>
    <h3>মোট</h3><div class="sgrid">${box(U.length,"মোট ইউজার")}${box(active7,"গত ৭ দিনে সক্রিয়")}${box(approved.length,"মোট Accept কাজ")}${box(rate7+"%","Accept হারের গড়")}</div>
