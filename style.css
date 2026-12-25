@@ -576,3 +576,12 @@ html.light img,html.light video,html.light iframe,html.light .avatar,html.light 
 .menu-card .menu-grid{grid-template-columns:1fr!important}
 .menu-card .menu-grid button{display:grid!important;grid-template-columns:48px 1fr;column-gap:12px;align-items:center;min-height:64px!important}
 .menu-card .menu-grid .ti{grid-row:span 2;margin:0}
+
+/* Notification: user বাছাই */
+.nlist{max-height:46vh;overflow-y:auto;border:1px solid #14b8a640;border-radius:16px;margin:8px 0}
+.npick{display:flex;align-items:center;gap:12px;padding:12px;margin:0;border-bottom:1px solid #14b8a622;cursor:pointer}
+.npick input{width:22px!important;height:22px;flex:0 0 22px;margin:0;padding:0;accent-color:#14b8a6}
+.npick i{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;background:#14b8a6;color:#fff;font-style:normal;font-weight:800}
+.npick span{min-width:0;overflow-wrap:anywhere}.npick small{display:block;opacity:.7}
+.npick:has(input:checked){background:#14b8a622}
+.nall{border:1px solid #14b8a640;border-radius:16px}
