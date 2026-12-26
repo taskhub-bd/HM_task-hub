@@ -702,6 +702,5 @@ const bindAR=()=>{
  unsubscribers.push(tasks.onSnapshot(s=>{T=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
  unsubscribers.push(withdrawals.onSnapshot(s=>{W=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
  unsubscribers.push(settings.doc("main").onSnapshot(d=>{rate=d.exists?Number(d.data().taskRate)||0:0;{const rb=d.exists?Number(d.data().referralBonus):NaN;refBonus=Number.isFinite(rb)&&rb>=0?rb:30}aboutText=d.exists?String(d.data().aboutText||""):"";{const x=d.data()||{};oldRate=Number(x.oldRate)||0;oldMail=String(x.oldEmail||"")}draw()}));
-   var minW=50;let minStop;
-auth.onAuthStateChanged(u=>{if(minStop)minStop();if(u)minStop=settings.doc("main").onSnapshot(d=>{minW=Number((d.data()||{}).minWithdraw)||50})});
 }
+var minStop;auth.onAuthStateChanged(u=>{if(minStop)minStop();if(u)minStop=settings.doc("main").onSnapshot(d=>{minW=Number((d.data()||{}).minWithdraw)||50})});
