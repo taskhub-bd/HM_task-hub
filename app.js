@@ -185,7 +185,7 @@ const PRESETS=[["🦁","linear-gradient(135deg,#f59e0b,#ea580c)"],["🐯","linea
 // ======== ইউজার পেজ (সাধারণ ইউজার যা যা দেখে) ========
 // এখানে: আয়ের হিসাব, কাজের অনুরোধ, Withdraw, রেফার, মেসেজ বক্স
 function user(u){
- const name=u.email.split("@")[0];let T=[],W=[],B=[],M=[],blockedNow=false,profile=null,phone=null,phoneLoaded=false,rate=0,refBonus=30,aboutText="",view="home";
+ const name=u.email.split("@")[0];let T=[],W=[],B=[],M=[],blockedNow=false,profile=null,phone=null,phoneLoaded=false,rate=0,refBonus=30,aboutText="",view="home",lastAutoErr="";
  const seenKey="chatSeen_"+u.uid;
  const markSeen=()=>{try{localStorage.setItem(seenKey,String(Date.now()))}catch(e){}};
  const hasNew=()=>{const l=M.slice().sort((a,b)=>(a.t||0)-(b.t||0)).pop();let seen=0;try{seen=Number(localStorage.getItem(seenKey))||0}catch(e){}return !!l&&l.from==="admin"&&l.t>seen};
@@ -322,7 +322,7 @@ function user(u){
    h+=`<div class="card home-card"><div class="task-price-line two"><span class="task-price-chip">✦ নতুন কাজ ${money(rate)}</span><span class="task-price-chip">✦ পুরোনো কাজ ${money(oldRate)}</span></div>
    <div class="home-actions"><button id="ask" ${T.some(t=>["requested","ready"].includes(t.status))?"disabled":""}>${T.some(t=>t.status==="ready")?'<em class="nbadge">নতুন তথ্য</em>':""}<span class="ti">✦</span><span class="tx"><b>তথ্য নিন</b><small>নতুন কাজ শুরু করুন</small></span></button><button id="askOld"><span class="ti">✦</span><span class="tx"><b>তথ্য দিন</b><small>পুরোনো কাজ জমা দিন</small></span></button><button class="g" id="contact">${hasNew()?'<em class="nbadge">NEW</em>':""}<span class="ti">📞</span><span class="tx"><b>যোগাযোগ</b><small>Admin-কে মেসেজ করুন</small></span></button><button class="g wide-n" id="notif">${ntUnseen()?`<em class="nbadge">${ntUnseen()} নতুন</em>`:""}<span class="ti">🔔</span><span class="tx"><b>Notification</b><small>সাম্প্রতিক খবর দেখুন</small></span></button></div></div>`;
    const cur=T.filter(t=>["requested","ready"].includes(t.status)).slice(-1)[0];
-   if(cur&&cur.status==="requested")h+=`<div class="card"><h3>⏳ অপেক্ষা করুন</h3><p>আপনার অনুরোধ পাঠানো হয়েছে। তথ্য এলে এখানে দেখতে পাবেন।</p></div>`;
+   if(cur&&cur.status==="requested")h+=`<div class="card"><h3>⏳ অপেক্ষা করুন</h3><p>আপনার অনুরোধ পাঠানো হয়েছে। তথ্য এলে এখানে দেখতে পাবেন।</p>${lastAutoErr?`<p style="color:#ff8080;font-size:12px;word-break:break-all">DEBUG: ${esc(lastAutoErr)}</p>`:""}</div>`;
    if(cur&&cur.status==="ready")h+=`<div class="card"><h3>কাজ ${cur.n} এর তথ্য <span class="newpill">🔔 নতুন তথ্য</span></h3>${(cur.items||[]).map(x=>`<div class="row"><div><span>${esc(x.k)} = </span><b>${esc(x.v)}</b></div><button class="g" style="width:auto" data-copy="${esc(x.v)}">কপি</button></div>`).join("")}<button class="ok" id="done">কাজ শেষ</button><button class="no" id="notwork">❌ এই কাজটি করবো না</button></div>`;
    const fin=T.filter(t=>t.status==="finished"&&t.type!=="old").slice(-1)[0];if(fin)h+=`<div class="card"><h3>${lbl(fin)} যাচাই চলছে</h3><p>Admin যাচাই করার পর আপনার আয় যোগ হবে।</p></div>`;
   }
@@ -333,9 +333,13 @@ function user(u){
   if($("#copyReferral"))$("#copyReferral").onclick=async()=>{try{await navigator.clipboard.writeText(referralLink());toast("রেফারেল লিংক কপি হয়েছে");}catch(e){const x=$("#myReferralLink");x.select();try{document.execCommand("copy");toast("রেফারেল লিংক কপি হয়েছে");}catch(_){toast("লিংক কপি করা যায়নি");}}};
   if($("#ask"))$("#ask").onclick=async()=>{
   const n=T.filter(t=>t.type!=="old").length+1;
+  lastAutoErr="";
+  let snap=null;
   try{
-   const snap=await autoPool.where("inUse","==",false).limit(20).get();
-   if(!snap.empty){
+   snap=await autoPool.where("inUse","==",false).limit(20).get();
+  }catch(e){console.error("Auto Task read failed:",e);lastAutoErr="বক্স খুঁজতে ব্যর্থ (read): "+errText(e)+" ["+(e&&e.code||"?")+"]";}
+  if(snap&&!snap.empty){
+   try{
     const oldest=snap.docs.slice().sort((a,b)=>(a.data().createdAt||0)-(b.data().createdAt||0))[0];
     const poolRef=oldest.ref;
     const taskRef=tasks.doc();
@@ -352,8 +356,10 @@ function user(u){
     toast("আপনার তথ্য পাঠানো হয়েছে");
     try{const left=await autoPool.where("inUse","==",false).limit(1).get();if(left.empty)notify("⚠️ Auto Task এর সব তথ্য দেওয়া শেষ! নতুন বক্স যোগ করুন।","Pool empty");}catch(e){}
     return;
-   }
-  }catch(e){console.error("Auto Task claim failed:",e);toast("Auto Task ব্যর্থ: "+errText(e));}
+   }catch(e){console.error("Auto Task claim failed:",e);lastAutoErr="বক্স claim ব্যর্থ (write): "+errText(e)+" ["+(e&&e.code||"?")+"]";}
+  }else if(snap&&snap.empty){
+   lastAutoErr="কোনো বক্স খুঁজে পায়নি (snap.empty) — সার্ভারে inUse=false এমন বক্স নেই।";
+  }
   try{
    await tasks.add({uid:u.uid,name,n,status:"requested",items:[],t:Date.now()});
    notify(name+" তথ্য চেয়েছে (কাজ "+n+")","New task request");
