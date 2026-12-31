@@ -333,22 +333,22 @@ function user(u){
   if($("#ask"))$("#ask").onclick=async()=>{
   const n=T.filter(t=>t.type!=="old").length+1;
   try{
-   const snap=await autoPool.orderBy("createdAt").limit(1).get();
+   const snap=await autoPool.where("inUse","==",false).orderBy("createdAt").limit(1).get();
    if(!snap.empty){
     const poolRef=snap.docs[0].ref;
+    const taskRef=tasks.doc();
     await db.runTransaction(async tx=>{
      const pd=await tx.get(poolRef);
-     if(!pd.exists)throw new Error("taken");
+     if(!pd.exists||pd.data().inUse)throw new Error("taken");
      const vals=pd.data().vals||["","","","",""];
      const labels=["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Date of 𝗕𝗶𝗿𝘁𝗵"];
      const items=labels.map((k,i)=>({k,v:vals[i]||""}));
-     const taskRef=tasks.doc();
-     tx.set(taskRef,{uid:u.uid,name,n,status:"ready",items,t:Date.now(),readyAt:Date.now()});
-     tx.delete(poolRef);
+     tx.set(taskRef,{uid:u.uid,name,n,status:"ready",items,t:Date.now(),readyAt:Date.now(),poolId:poolRef.id});
+     tx.update(poolRef,{inUse:true,currentTaskId:taskRef.id});
     });
     notify(name+" তথ্য চেয়েছে, Auto তথ্য পাঠানো হয়েছে (কাজ "+n+")","Auto task sent");
     toast("আপনার তথ্য পাঠানো হয়েছে");
-    try{const left=await autoPool.limit(1).get();if(left.empty)notify("⚠️ Auto Task এর সব তথ্য দেওয়া শেষ! নতুন বক্স যোগ করুন।","Pool empty");}catch(e){}
+    try{const left=await autoPool.where("inUse","==",false).limit(1).get();if(left.empty)notify("⚠️ Auto Task এর সব তথ্য দেওয়া শেষ! নতুন বক্স যোগ করুন।","Pool empty");}catch(e){}
     return;
    }
   }catch(e){}
@@ -500,9 +500,15 @@ function admin(){
   if(view==="autopool"){  // Auto Task: আগে থেকে ভরে রাখা ৫-তথ্যের বক্স
    const labels=["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Date of 𝗕𝗶𝗿𝘁𝗵"];
    const L=AP.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-   const box=p=>`<div class="pcard"><div class="pinfo">${labels.map((l,i)=>`<input id="ap_${p.id}_${i}" value="${esc((p.vals||[])[i]||"")}" placeholder="${l}">`).join("")}</div>
-    <div class="pact"><button class="acc" data-apsave="${p.id}">Save করুন</button></div></div>`;
-   return `<div class="card"><h2>🤖 Auto Task (বাকি আছে: ${L.length})</h2><p>এখানে আগে থেকে তথ্য ভরে রাখুন। কেউ "তথ্য নিন" চাপলে, সবচেয়ে পুরোনো বক্সটি নিজে থেকেই তার কাছে চলে যাবে এবং এখান থেকে মুছে যাবে।</p>
+   const free=L.filter(p=>!p.inUse).length;
+   const box=p=>{
+    const filled=(p.vals||[]).some(v=>(v||"").trim());
+    const stTag=p.inUse?'<span class="tag no">🔒 ব্যবহার হচ্ছে</span>':(filled?'<span class="tag ok">✅ বাকি আছে</span>':'<span class="tag">⚠️ খালি বক্স</span>');
+    const rj=p.rejectCount?`<span class="tag no">↩️ Reject হয়েছে ${p.rejectCount} বার</span>`:"";
+    return `<div class="pcard"><div class="row"><span>${stTag} ${rj}</span><small>তৈরি: ${fmtTime(p.createdAt)}</small></div><div class="pinfo">${labels.map((l,i)=>`<input id="ap_${p.id}_${i}" value="${esc((p.vals||[])[i]||"")}" placeholder="${l}">`).join("")}</div>
+    <div class="pact"><button class="acc" data-apsave="${p.id}">Save করুন</button><button class="rej" data-apdel="${p.id}">🗑️ Delete</button></div></div>`;
+   };
+   return `<div class="card"><h2>🤖 Auto Task (বাকি আছে: ${free} · মোট: ${L.length})</h2><p>এখানে আগে থেকে তথ্য ভরে রাখুন। কেউ "তথ্য নিন" চাপলে, বাকি থাকা সবচেয়ে পুরোনো বক্সটি তার কাছে চলে যায়। Accept হলে বক্সটি স্থায়ীভাবে মুছে যায়; Reject হলে বক্সটি আবার বাকিদের তালিকায় ফিরে আসে (Reject সংখ্যা সহ)। কখন তৈরি হয়েছে দেখে পুরনোগুলো নিজে থেকে Delete করে দিতে পারবেন।</p>
    <button id="apAdd">+ নতুন বক্স যোগ করুন</button>
    ${L.length?L.map(box).join(""):"<p>এখনো কোনো বক্স নেই।</p>"}
    ${back("menu")}</div>`;
@@ -613,6 +619,7 @@ const approveTask=async(taskId,amount)=>{
    bonus=Number.isFinite(b)&&b>=0?Math.round(b):30;
   }
   tx.update(taskRef,{status:"approved",paidAmount:amount,approvedAt:now});
+  if(taskData.poolId)tx.delete(autoPool.doc(taskData.poolId));
   /* বোনাস শুধু তখনই, যদি এই বন্ধুর জন্য আগে কখনো বোনাস না দেওয়া হয়ে থাকে */
   if(referrerUid&&statsSnap&&!statsSnap.exists&&bonus>0){
    tx.set(referralBonuses.doc(taskId),{taskId,referrerUid,referredUid:taskData.uid,amount:bonus,createdAt:now});
@@ -626,7 +633,9 @@ const bindAR=()=>{
   document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{const id=b.dataset.approve,n=Number($("#pay_"+id).value);if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){toast("টাকার পরিমাণ সঠিকভাবে লিখুন");return;}try{
    await approveTask(id,n);delete payVals[id];toast("কাজ Accept হয়েছে। প্রযোজ্য রেফারেল বোনাসও যোগ হয়েছে।");
   }catch(e){toast(errText(e))}});
-  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{if(!await ask("এই কাজটি Reject করলে ইউজার এর জন্য কোনো টাকা পাবে না।",{ic:"❌",t:"কাজটি Reject করবেন?",ok:"হ্যাঁ, Reject করুন",cls:"no"}))return;try{await tasks.doc(b.dataset.reject).update({status:"rejected",rejectedAt:Date.now()});delete payVals[b.dataset.reject];toast("কাজ Reject হয়েছে");}catch(e){toast(errText(e))}});
+  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{if(!await ask("এই কাজটি Reject করলে ইউজার এর জন্য কোনো টাকা পাবে না।",{ic:"❌",t:"কাজটি Reject করবেন?",ok:"হ্যাঁ, Reject করুন",cls:"no"}))return;const rid=b.dataset.reject;try{await tasks.doc(rid).update({status:"rejected",rejectedAt:Date.now()});delete payVals[rid];
+   const rt=T.find(t=>t.id===rid);if(rt&&rt.poolId){try{await autoPool.doc(rt.poolId).update({inUse:false,currentTaskId:firebase.firestore.FieldValue.delete(),rejectCount:firebase.firestore.FieldValue.increment(1)});}catch(e){}}
+   toast("কাজ Reject হয়েছে");}catch(e){toast(errText(e))}});
  };
  // draw(): Admin পেজ আবার আঁকে ও সব বাটনে কাজ জোড়ে
  const draw=()=>{
@@ -643,8 +652,9 @@ const bindAR=()=>{
    if($("#uq"))$("#uq").oninput=e=>{uq=e.target.value;const pos=uq.length;draw();$("#uq").focus();$("#uq").setSelectionRange(pos,pos)};
    document.querySelectorAll("[data-tick]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.tick).update({adminSeen:b.dataset.val==="1"})}catch(e){toast(errText(e))}});
    bindAR();
-   if($("#apAdd"))$("#apAdd").onclick=async()=>{try{await autoPool.add({vals:["","ফাঁকা রাখবা","","","2000"],createdAt:Date.now()});toast("নতুন বক্স যোগ হয়েছে");}catch(e){toast(errText(e))}};
+   if($("#apAdd"))$("#apAdd").onclick=async()=>{try{await autoPool.add({vals:["","ফাঁকা রাখবা","","","2000"],createdAt:Date.now(),inUse:false,rejectCount:0});toast("নতুন বক্স যোগ হয়েছে");}catch(e){toast(errText(e))}};
    document.querySelectorAll("[data-apsave]").forEach(b=>b.onclick=async()=>{const id=b.dataset.apsave;const vals=[0,1,2,3,4].map(i=>$("#ap_"+id+"_"+i).value);try{await autoPool.doc(id).update({vals});toast("Save হয়েছে");}catch(e){toast(errText(e))}});
+   document.querySelectorAll("[data-apdel]").forEach(b=>b.onclick=async()=>{if(!await ask("এই বক্সটি স্থায়ীভাবে মুছে ফেলবেন?",{ic:"🗑️",t:"বক্স Delete করবেন?",ok:"হ্যাঁ, Delete করুন",cls:"no"}))return;try{await autoPool.doc(b.dataset.apdel).delete();toast("বক্স Delete হয়েছে");}catch(e){toast(errText(e))}});
    document.querySelectorAll("[data-otab]").forEach(b=>b.onclick=()=>{otab=b.dataset.otab;draw()});
    document.querySelectorAll("[data-shot]").forEach(i=>getFile(i.dataset.shot).then(f=>i.src=f.data).catch(()=>i.alt="ছবি পাওয়া যায়নি"));
    document.querySelectorAll("[data-isave]").forEach(b=>b.onclick=async()=>{try{const f=await getFile(b.dataset.isave),a=document.createElement("a");a.href=f.data;a.download="screenshot-"+b.dataset.isave+".jpg";document.body.append(a);a.click();a.remove()}catch(e){toast("ছবি লোড করা যায়নি")}});
@@ -691,7 +701,7 @@ const bindAR=()=>{
    <button class="dtile d6" data-nav="chats">${unreadTotal()>0?'<i class="ndot"></i>':""}<b>${unreadTotal()}</b><span>💬 নতুন মেসেজ</span></button>
    <button class="dtile d2" data-nav="old"><b>${T.filter(t=>t.type==="old"&&t.status==="finished").length}</b><span>📁 পুরোনো কাজ</span></button>
    <button class="dtile d5" data-nav="notify"><b>📢</b><span>🔔 Notification</span></button>
-   <button class="dtile d2" data-nav="autopool"><b>${AP.length}</b><span>🤖 Auto Task</span></button>
+   <button class="dtile d2" data-nav="autopool"><b>${AP.filter(p=>!p.inUse).length}</b><span>🤖 Auto Task</span></button>
   </div></div>
   <div class="card actc"><h3>🔔 এখনই করণীয়</h3>${(()=>{const rq=T.filter(t=>t.status==="requested").length,fn=T.filter(t=>t.status==="finished"&&t.type!=="old"),un=fn.filter(t=>!t.adminSeen).length,wq=W.filter(w=>w.status==="requested"),ws=wq.reduce((a,w)=>a+(Number(w.amount)||0),0),ur=unreadTotal();const a=[];
    if(rq)a.push(`<button class="act a1" data-nav="requests"><span class="ai">🙋</span><span class="at"><b>${rq} জন তথ্য চেয়েছে</b><small>তথ্য পাঠানো বাকি</small></span><i>›</i></button>`);
