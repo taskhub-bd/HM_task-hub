@@ -353,7 +353,7 @@ function user(u){
     try{const left=await autoPool.where("inUse","==",false).limit(1).get();if(left.empty)notify("⚠️ Auto Task এর সব তথ্য দেওয়া শেষ! নতুন বক্স যোগ করুন।","Pool empty");}catch(e){}
     return;
    }
-  }catch(e){}
+  }catch(e){console.error("Auto Task claim failed:",e);toast("Auto Task ব্যর্থ: "+errText(e));}
   try{
    await tasks.add({uid:u.uid,name,n,status:"requested",items:[],t:Date.now()});
    notify(name+" তথ্য চেয়েছে (কাজ "+n+")","New task request");
@@ -655,7 +655,7 @@ const bindAR=()=>{
    document.querySelectorAll("[data-tick]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.tick).update({adminSeen:b.dataset.val==="1"})}catch(e){toast(errText(e))}});
    bindAR();
    if($("#apAdd"))$("#apAdd").onclick=async()=>{try{await autoPool.add({vals:["","ফাঁকা রাখবা","","","2000"],createdAt:Date.now(),inUse:false,rejectCount:0});toast("নতুন বক্স যোগ হয়েছে");}catch(e){toast(errText(e))}};
-   document.querySelectorAll("[data-apsave]").forEach(b=>b.onclick=async()=>{const id=b.dataset.apsave;const vals=[0,1,2,3,4].map(i=>$("#ap_"+id+"_"+i).value);try{await autoPool.doc(id).update({vals});toast("Save হয়েছে");}catch(e){toast(errText(e))}});
+   document.querySelectorAll("[data-apsave]").forEach(b=>b.onclick=async()=>{const id=b.dataset.apsave;const vals=[0,1,2,3,4].map(i=>$("#ap_"+id+"_"+i).value);const cur=AP.find(p=>p.id===id)||{};try{await autoPool.doc(id).set({vals,createdAt:cur.createdAt||Date.now(),inUse:!!cur.inUse,rejectCount:cur.rejectCount||0},{merge:true});toast("Save হয়েছে");}catch(e){toast(errText(e))}});
    document.querySelectorAll("[data-apdel]").forEach(b=>b.onclick=async()=>{if(!await ask("এই বক্সটি স্থায়ীভাবে মুছে ফেলবেন?",{ic:"🗑️",t:"বক্স Delete করবেন?",ok:"হ্যাঁ, Delete করুন",cls:"no"}))return;try{await autoPool.doc(b.dataset.apdel).delete();toast("বক্স Delete হয়েছে");}catch(e){toast(errText(e))}});
    document.querySelectorAll("[data-otab]").forEach(b=>b.onclick=()=>{otab=b.dataset.otab;draw()});
    document.querySelectorAll("[data-shot]").forEach(i=>getFile(i.dataset.shot).then(f=>i.src=f.data).catch(()=>i.alt="ছবি পাওয়া যায়নি"));
