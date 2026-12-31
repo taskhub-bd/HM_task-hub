@@ -611,6 +611,24 @@ function admin(){
    নিয়ম: যার রেফারে বন্ধু এসেছে, বন্ধুর "প্রথম Accepted কাজে" একবারই বোনাস পাবে।
    বোনাসের টাকা Admin panel থেকে সেট করা (settings/main → referralBonus, না থাকলে ৳30)।
    referralStats/{বন্ধুর uid} ডকুমেন্ট থাকা মানে ওই বন্ধুর জন্য বোনাস আগেই দেওয়া হয়ে গেছে। */
+const tryAutoAssign=async(poolRef)=>{
+ try{
+  const waiting=T.filter(t=>t.status==="requested"&&t.type!=="old").sort((a,b)=>(a.t||0)-(b.t||0));
+  if(!waiting.length)return false;
+  const taskRef=tasks.doc(waiting[0].id);
+  await db.runTransaction(async tx=>{
+   const [td,pd]=await Promise.all([tx.get(taskRef),tx.get(poolRef)]);
+   if(!td.exists||td.data().status!=="requested")throw new Error("task-taken");
+   if(!pd.exists||pd.data().inUse)throw new Error("pool-taken");
+   const vals=pd.data().vals||["","","","",""];
+   const labels=["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Date of 𝗕𝗶𝗿𝘁𝗵"];
+   const items=labels.map((k,i)=>({k,v:vals[i]||""}));
+   tx.update(taskRef,{status:"ready",items,readyAt:Date.now(),poolId:poolRef.id});
+   tx.update(poolRef,{inUse:true,currentTaskId:taskRef.id});
+  });
+  return true;
+ }catch(e){return false;}
+};
 const approveTask=async(taskId,amount)=>{
  const taskRef=tasks.doc(taskId),now=Date.now();
  await db.runTransaction(async tx=>{
@@ -660,8 +678,8 @@ const bindAR=()=>{
    if($("#uq"))$("#uq").oninput=e=>{uq=e.target.value;const pos=uq.length;draw();$("#uq").focus();$("#uq").setSelectionRange(pos,pos)};
    document.querySelectorAll("[data-tick]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.tick).update({adminSeen:b.dataset.val==="1"})}catch(e){toast(errText(e))}});
    bindAR();
-   if($("#apAdd"))$("#apAdd").onclick=async()=>{try{await autoPool.add({vals:["","ফাঁকা রাখবা","","","2000"],createdAt:Date.now(),inUse:false,rejectCount:0});toast("নতুন বক্স যোগ হয়েছে");}catch(e){toast(errText(e))}};
-   document.querySelectorAll("[data-apsave]").forEach(b=>b.onclick=async()=>{const id=b.dataset.apsave;const vals=[0,1,2,3,4].map(i=>$("#ap_"+id+"_"+i).value);const cur=AP.find(p=>p.id===id)||{};try{await autoPool.doc(id).set({vals,createdAt:cur.createdAt||Date.now(),inUse:!!cur.inUse,rejectCount:cur.rejectCount||0},{merge:true});toast("Save হয়েছে");}catch(e){toast(errText(e))}});
+   if($("#apAdd"))$("#apAdd").onclick=async()=>{try{const ref=await autoPool.add({vals:["","ফাঁকা রাখবা","","","2000"],createdAt:Date.now(),inUse:false,rejectCount:0});toast("নতুন বক্স যোগ হয়েছে");if(await tryAutoAssign(ref))toast("অপেক্ষায় থাকা একজনকে সাথে সাথে তথ্য পাঠানো হয়েছে");}catch(e){toast(errText(e))}};
+   document.querySelectorAll("[data-apsave]").forEach(b=>b.onclick=async()=>{const id=b.dataset.apsave;const vals=[0,1,2,3,4].map(i=>$("#ap_"+id+"_"+i).value);const cur=AP.find(p=>p.id===id)||{};try{await autoPool.doc(id).set({vals,createdAt:cur.createdAt||Date.now(),inUse:!!cur.inUse,rejectCount:cur.rejectCount||0},{merge:true});toast("Save হয়েছে");if(!cur.inUse&&vals.some(v=>v.trim())){if(await tryAutoAssign(autoPool.doc(id)))toast("অপেক্ষায় থাকা একজনকে সাথে সাথে তথ্য পাঠানো হয়েছে");}}catch(e){toast(errText(e))}});
    document.querySelectorAll("[data-apdel]").forEach(b=>b.onclick=async()=>{if(!await ask("এই বক্সটি স্থায়ীভাবে মুছে ফেলবেন?",{ic:"🗑️",t:"বক্স Delete করবেন?",ok:"হ্যাঁ, Delete করুন",cls:"no"}))return;try{await autoPool.doc(b.dataset.apdel).delete();toast("বক্স Delete হয়েছে");}catch(e){toast(errText(e))}});
    document.querySelectorAll("[data-otab]").forEach(b=>b.onclick=()=>{otab=b.dataset.otab;draw()});
    document.querySelectorAll("[data-shot]").forEach(i=>getFile(i.dataset.shot).then(f=>i.src=f.data).catch(()=>i.alt="ছবি পাওয়া যায়নি"));
