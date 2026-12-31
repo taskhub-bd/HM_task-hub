@@ -28,7 +28,7 @@ firebase.initializeApp(CFG);
 // ---- Firebase চালু করা এবং Firestore এর collection (ডাটার তাক) গুলোর নাম ----
 var minW=50;
 const auth=firebase.auth(),db=firebase.firestore(),tasks=db.collection("tasks");
-const withdrawals=db.collection("withdrawals"),settings=db.collection("settings"),messages=db.collection("messages"),contacts=db.collection("contacts"),blocked=db.collection("blocked"),msgfiles=db.collection("msgfiles"),presence=db.collection("presence");
+const withdrawals=db.collection("withdrawals"),settings=db.collection("settings"),messages=db.collection("messages"),contacts=db.collection("contacts"),blocked=db.collection("blocked"),msgfiles=db.collection("msgfiles"),presence=db.collection("presence"),autoPool=db.collection("autoPool");
 const notices=db.collection("notices");let pendingName="";
 const lbl=t=>(t.type==="old"?"পুরোনো কাজ ":"কাজ ")+(t.n||"");
 const profiles=db.collection("profiles"),referralBonuses=db.collection("referralBonuses"),referralStats=db.collection("referralStats");
@@ -330,7 +330,34 @@ function user(u){
   $("#logout").onclick=()=>auth.signOut();$("#menu").onclick=()=>{view="menu";draw()};
   if($("#back"))$("#back").onclick=()=>{view="home";draw()};
   if($("#copyReferral"))$("#copyReferral").onclick=async()=>{try{await navigator.clipboard.writeText(referralLink());toast("রেফারেল লিংক কপি হয়েছে");}catch(e){const x=$("#myReferralLink");x.select();try{document.execCommand("copy");toast("রেফারেল লিংক কপি হয়েছে");}catch(_){toast("লিংক কপি করা যায়নি");}}};
-  if($("#ask"))$("#ask").onclick=async()=>{try{const n=T.filter(t=>t.type!=="old").length+1;await tasks.add({uid:u.uid,name,n,status:"requested",items:[],t:Date.now()});notify(name+" তথ্য চেয়েছে (কাজ "+n+")","New task request");toast("অনুরোধ পাঠানো হয়েছে");}catch(e){toast(errText(e))}};
+  if($("#ask"))$("#ask").onclick=async()=>{
+  const n=T.filter(t=>t.type!=="old").length+1;
+  try{
+   const snap=await autoPool.orderBy("createdAt").limit(1).get();
+   if(!snap.empty){
+    const poolRef=snap.docs[0].ref;
+    await db.runTransaction(async tx=>{
+     const pd=await tx.get(poolRef);
+     if(!pd.exists)throw new Error("taken");
+     const vals=pd.data().vals||["","","","",""];
+     const labels=["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Date of 𝗕𝗶𝗿𝘁𝗵"];
+     const items=labels.map((k,i)=>({k,v:vals[i]||""}));
+     const taskRef=tasks.doc();
+     tx.set(taskRef,{uid:u.uid,name,n,status:"ready",items,t:Date.now(),readyAt:Date.now()});
+     tx.delete(poolRef);
+    });
+    notify(name+" তথ্য চেয়েছে, Auto তথ্য পাঠানো হয়েছে (কাজ "+n+")","Auto task sent");
+    toast("আপনার তথ্য পাঠানো হয়েছে");
+    try{const left=await autoPool.limit(1).get();if(left.empty)notify("⚠️ Auto Task এর সব তথ্য দেওয়া শেষ! নতুন বক্স যোগ করুন।","Pool empty");}catch(e){}
+    return;
+   }
+  }catch(e){}
+  try{
+   await tasks.add({uid:u.uid,name,n,status:"requested",items:[],t:Date.now()});
+   notify(name+" তথ্য চেয়েছে (কাজ "+n+")","New task request");
+   toast("অনুরোধ পাঠানো হয়েছে");
+  }catch(e){toast(errText(e))}
+};
   if($("#askOld"))$("#askOld").onclick=()=>{view="oldform";draw()};
   if($("#oNext"))$("#oNext").onclick=()=>{od={a:$("#oAddr").value.trim(),t:$("#oText").value.trim()};if(!od.a||!od.t){toast("Address ও Text দুটোই সঠিকভাবে লিখুন");return}view="oldsend";draw()};
   if($("#oShot"))$("#oShot").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{let d,mx=1280,q=.75;do{d=await imgToData(f,mx,q);mx=Math.round(mx*.8);q=Math.max(.45,q-.07)}while(d.length>IMAX&&mx>400);shot=d;draw()}catch(x){toast("ছবি পড়া যায়নি")}};
@@ -394,7 +421,7 @@ function user(u){
 // ======== Admin পেজ ========
 // এখানে: ইউজার তালিকা, কাজ Accept/Reject, Withdraw, মেসেজ, পরিসংখ্যান, রেট ও বোনাস সেট
 function admin(){
- let T=[],W=[],B=[],P=[],C={},Bl={},M=[],rate=0,refBonus=30,aboutText="",query="",view="home",sel=null,uq="",wf="all",wq="",wm="all";
+ let T=[],W=[],B=[],P=[],C={},Bl={},M=[],AP=[],rate=0,refBonus=30,aboutText="",query="",view="home",sel=null,uq="",wf="all",wq="",wm="all";
  const hv={cur:"home|",d:0};
  try{history.replaceState({v:"home",s:null,d:0},"")}catch(e){}
  const nav=(v,u=null)=>{view=v;sel=u;const k=v+"|"+(u||"");if(k!==hv.cur){hv.cur=k;try{if(v==="home"){if(hv.d>0){const d=hv.d;hv.d=0;history.go(-d)}}else{hv.d++;history.pushState({v,s:u,d:hv.d},"")}}catch(e){}}draw();window.scrollTo(0,0)};
@@ -470,7 +497,16 @@ function admin(){
    <div class="pend-folder done"><h3><span>✔ দেখেছি, Accept/Reject বাকি</span><span class="pend-count">${seen.length}</span></h3>${seen.length?seen.map(card).join(""):"<p>এখনো কোনোটায় টিক দেননি।</p>"}</div>
    ${back("menu")}</div>`;
   }
-  if(view==="requests"){  // যারা তথ্য চেয়েছে
+  if(view==="autopool"){  // Auto Task: আগে থেকে ভরে রাখা ৫-তথ্যের বক্স
+   const labels=["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Date of 𝗕𝗶𝗿𝘁𝗵"];
+   const L=AP.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+   const box=p=>`<div class="pcard"><div class="pinfo">${labels.map((l,i)=>`<input id="ap_${p.id}_${i}" value="${esc((p.vals||[])[i]||"")}" placeholder="${l}">`).join("")}</div>
+    <div class="pact"><button class="acc" data-apsave="${p.id}">Save করুন</button></div></div>`;
+   return `<div class="card"><h2>🤖 Auto Task (বাকি আছে: ${L.length})</h2><p>এখানে আগে থেকে তথ্য ভরে রাখুন। কেউ "তথ্য নিন" চাপলে, সবচেয়ে পুরোনো বক্সটি নিজে থেকেই তার কাছে চলে যাবে এবং এখান থেকে মুছে যাবে।</p>
+   <button id="apAdd">+ নতুন বক্স যোগ করুন</button>
+   ${L.length?L.map(box).join(""):"<p>এখনো কোনো বক্স নেই।</p>"}
+   ${back("menu")}</div>`;
+  }else if(view==="requests"){  // যারা তথ্য চেয়েছে
    const L=T.filter(t=>t.status==="requested").sort((a,b)=>(b.t||0)-(a.t||0));
    return `<div class="card"><h2>🙋 তথ্য চেয়েছে</h2><p>এই ইউজাররা তথ্য চেয়েছে, কিন্তু আপনি এখনো দেননি: <b>${L.length}</b> জন (নতুন আগে)। এখান থেকেই তথ্য পাঠাতে পারবেন।</p>${L.length?L.map(t=>`<div class="req-wrap"><div class="req-item"><div class="pav">${esc((t.name||"?").charAt(0).toUpperCase())}</div><div class="pname"><b>${esc(t.name)}</b><span>${lbl(t)} · ${fmtTime(t.t)}</span></div>${tag(t.status)}</div><div class="reqform">${["𝗡𝗮𝗺𝗲","𝗟𝗮𝘀𝘁 𝗡𝗮𝗺𝗲","𝗚𝗺𝗮𝗶𝗹","𝗣𝗮𝘀𝘀word","Date of birth 𝗕𝗶𝗿𝘁𝗵"].map((l,i)=>`<input id="f_${t.id}_${i}" data-rq="${t.id}|${i}" placeholder="${l}" value="${esc(((reqVals[t.id]||{})[i])??DEFAULT_INFO[i])}">`).join("")}<p class="small danger">কোনো Password, OTP বা ব্যক্তিগত গোপন তথ্য চাইবেন না।</p><button class="sendinfo" data-send="${t.id}">📤 তথ্য পাঠান</button></div></div>`).join(""):"<p>এখন কেউ অপেক্ষায় নেই 🎉</p>"}${back("menu")}</div>`;
   }
@@ -607,6 +643,8 @@ const bindAR=()=>{
    if($("#uq"))$("#uq").oninput=e=>{uq=e.target.value;const pos=uq.length;draw();$("#uq").focus();$("#uq").setSelectionRange(pos,pos)};
    document.querySelectorAll("[data-tick]").forEach(b=>b.onclick=async()=>{try{await tasks.doc(b.dataset.tick).update({adminSeen:b.dataset.val==="1"})}catch(e){toast(errText(e))}});
    bindAR();
+   if($("#apAdd"))$("#apAdd").onclick=async()=>{try{await autoPool.add({vals:["","ফাঁকা রাখবা","","","2000"],createdAt:Date.now()});toast("নতুন বক্স যোগ হয়েছে");}catch(e){toast(errText(e))}};
+   document.querySelectorAll("[data-apsave]").forEach(b=>b.onclick=async()=>{const id=b.dataset.apsave;const vals=[0,1,2,3,4].map(i=>$("#ap_"+id+"_"+i).value);try{await autoPool.doc(id).update({vals});toast("Save হয়েছে");}catch(e){toast(errText(e))}});
    document.querySelectorAll("[data-otab]").forEach(b=>b.onclick=()=>{otab=b.dataset.otab;draw()});
    document.querySelectorAll("[data-shot]").forEach(i=>getFile(i.dataset.shot).then(f=>i.src=f.data).catch(()=>i.alt="ছবি পাওয়া যায়নি"));
    document.querySelectorAll("[data-isave]").forEach(b=>b.onclick=async()=>{try{const f=await getFile(b.dataset.isave),a=document.createElement("a");a.href=f.data;a.download="screenshot-"+b.dataset.isave+".jpg";document.body.append(a);a.click();a.remove()}catch(e){toast("ছবি লোড করা যায়নি")}});
@@ -653,6 +691,7 @@ const bindAR=()=>{
    <button class="dtile d6" data-nav="chats">${unreadTotal()>0?'<i class="ndot"></i>':""}<b>${unreadTotal()}</b><span>💬 নতুন মেসেজ</span></button>
    <button class="dtile d2" data-nav="old"><b>${T.filter(t=>t.type==="old"&&t.status==="finished").length}</b><span>📁 পুরোনো কাজ</span></button>
    <button class="dtile d5" data-nav="notify"><b>📢</b><span>🔔 Notification</span></button>
+   <button class="dtile d2" data-nav="autopool"><b>${AP.length}</b><span>🤖 Auto Task</span></button>
   </div></div>
   <div class="card actc"><h3>🔔 এখনই করণীয়</h3>${(()=>{const rq=T.filter(t=>t.status==="requested").length,fn=T.filter(t=>t.status==="finished"&&t.type!=="old"),un=fn.filter(t=>!t.adminSeen).length,wq=W.filter(w=>w.status==="requested"),ws=wq.reduce((a,w)=>a+(Number(w.amount)||0),0),ur=unreadTotal();const a=[];
    if(rq)a.push(`<button class="act a1" data-nav="requests"><span class="ai">🙋</span><span class="at"><b>${rq} জন তথ্য চেয়েছে</b><small>তথ্য পাঠানো বাকি</small></span><i>›</i></button>`);
@@ -701,6 +740,7 @@ const bindAR=()=>{
  unsubscribers.push(profiles.onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()}));draw()}));
  unsubscribers.push(tasks.onSnapshot(s=>{T=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
  unsubscribers.push(withdrawals.onSnapshot(s=>{W=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
+ unsubscribers.push(autoPool.onSnapshot(s=>{AP=s.docs.map(d=>({id:d.id,...d.data()}));draw()}));
  unsubscribers.push(settings.doc("main").onSnapshot(d=>{rate=d.exists?Number(d.data().taskRate)||0:0;{const rb=d.exists?Number(d.data().referralBonus):NaN;refBonus=Number.isFinite(rb)&&rb>=0?rb:30}aboutText=d.exists?String(d.data().aboutText||""):"";{const x=d.data()||{};oldRate=Number(x.oldRate)||0;oldMail=String(x.oldEmail||"")}draw()}));
 }
 var minStop;auth.onAuthStateChanged(u=>{if(minStop)minStop();if(u)minStop=settings.doc("main").onSnapshot(d=>{minW=Number((d.data()||{}).minWithdraw)||50})});
