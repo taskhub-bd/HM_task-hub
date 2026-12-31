@@ -67,6 +67,7 @@ const AUTH_ERR={"auth/email-already-in-use":"এই ইমেইল/নামে
 function errText(e){return AUTH_ERR[e?.code]||e?.message||e?.code||"আবার চেষ্টা করুন।"}
 // তারিখ-সময় সুন্দর করে দেখানো
 const fmtTime=ts=>ts?new Date(ts).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+const agoBN=ts=>{if(!ts)return"";const s=Math.max(0,Math.floor((Date.now()-ts)/1000));if(s<60)return"কিছুক্ষণ আগে";const m=Math.floor(s/60);if(m<60)return m+" মিনিট আগে";const h=Math.floor(m/60);if(h<24)return h+" ঘণ্টা আগে";const d=Math.floor(h/24);return d+" দিন আগে";};
 // ask(): "নিশ্চিত?" বক্স দেখায়; হ্যাঁ চাপলে true ফেরত দেয়
 const ask=(msg,o={})=>new Promise(r=>{const m=document.createElement("div");m.className="cmodal";m.innerHTML=`<div class="cbox"><div class="cic">${o.ic||"❓"}</div><h3>${o.t||"নিশ্চিত করুন"}</h3><p>${msg}</p><div class="cbtn"><button class="g cno">${o.no||"না, ফিরে যান"}</button><button class="${o.cls||"ok"} cyes">${o.ok||"হ্যাঁ, নিশ্চিত"}</button></div></div>`;document.body.appendChild(m);const f=v=>{m.remove();r(v)};m.querySelector(".cyes").onclick=()=>f(true);m.querySelector(".cno").onclick=()=>f(false);m.onclick=e=>{if(e.target===m)f(false)}});
 const adOpen={};
@@ -333,9 +334,10 @@ function user(u){
   if($("#ask"))$("#ask").onclick=async()=>{
   const n=T.filter(t=>t.type!=="old").length+1;
   try{
-   const snap=await autoPool.where("inUse","==",false).orderBy("createdAt").limit(1).get();
+   const snap=await autoPool.where("inUse","==",false).limit(20).get();
    if(!snap.empty){
-    const poolRef=snap.docs[0].ref;
+    const oldest=snap.docs.slice().sort((a,b)=>(a.data().createdAt||0)-(b.data().createdAt||0))[0];
+    const poolRef=oldest.ref;
     const taskRef=tasks.doc();
     await db.runTransaction(async tx=>{
      const pd=await tx.get(poolRef);
@@ -505,7 +507,7 @@ function admin(){
     const filled=(p.vals||[]).some(v=>(v||"").trim());
     const stTag=p.inUse?'<span class="tag no">🔒 ব্যবহার হচ্ছে</span>':(filled?'<span class="tag ok">✅ বাকি আছে</span>':'<span class="tag">⚠️ খালি বক্স</span>');
     const rj=p.rejectCount?`<span class="tag no">↩️ Reject হয়েছে ${p.rejectCount} বার</span>`:"";
-    return `<div class="pcard"><div class="row"><span>${stTag} ${rj}</span><small>তৈরি: ${fmtTime(p.createdAt)}</small></div><div class="pinfo">${labels.map((l,i)=>`<input id="ap_${p.id}_${i}" value="${esc((p.vals||[])[i]||"")}" placeholder="${l}">`).join("")}</div>
+    return `<div class="pcard"><div class="row"><span>${stTag} ${rj}</span><small>তৈরি: ${agoBN(p.createdAt)}</small></div><div class="pinfo">${labels.map((l,i)=>`<input id="ap_${p.id}_${i}" value="${esc((p.vals||[])[i]||"")}" placeholder="${l}">`).join("")}</div>
     <div class="pact"><button class="acc" data-apsave="${p.id}">Save করুন</button><button class="rej" data-apdel="${p.id}">🗑️ Delete</button></div></div>`;
    };
    return `<div class="card"><h2>🤖 Auto Task (বাকি আছে: ${free} · মোট: ${L.length})</h2><p>এখানে আগে থেকে তথ্য ভরে রাখুন। কেউ "তথ্য নিন" চাপলে, বাকি থাকা সবচেয়ে পুরোনো বক্সটি তার কাছে চলে যায়। Accept হলে বক্সটি স্থায়ীভাবে মুছে যায়; Reject হলে বক্সটি আবার বাকিদের তালিকায় ফিরে আসে (Reject সংখ্যা সহ)। কখন তৈরি হয়েছে দেখে পুরনোগুলো নিজে থেকে Delete করে দিতে পারবেন।</p>
