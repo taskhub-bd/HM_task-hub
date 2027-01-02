@@ -429,7 +429,7 @@ function user(u){
 // ======== Admin পেজ ========
 // এখানে: ইউজার তালিকা, কাজ Accept/Reject, Withdraw, মেসেজ, পরিসংখ্যান, রেট ও বোনাস সেট
 function admin(){
- let T=[],W=[],B=[],P=[],C={},Bl={},M=[],AP=[],rate=0,refBonus=30,aboutText="",query="",view="home",sel=null,uq="",wf="all",wq="",wm="all";
+ let T=[],W=[],B=[],P=[],C={},Bl={},M=[],AP=[],rate=0,refBonus=30,aboutText="",query="",view="home",sel=null,uq="",wf="all",wq="",wm="all";let matching=false;
  const hv={cur:"home|",d:0};
  try{history.replaceState({v:"home",s:null,d:0},"")}catch(e){}
  const nav=(v,u=null)=>{view=v;sel=u;const k=v+"|"+(u||"");if(k!==hv.cur){hv.cur=k;try{if(v==="home"){if(hv.d>0){const d=hv.d;hv.d=0;history.go(-d)}}else{hv.d++;history.pushState({v,s:u,d:hv.d},"")}}catch(e){}}draw();window.scrollTo(0,0)};
@@ -611,6 +611,24 @@ function admin(){
    নিয়ম: যার রেফারে বন্ধু এসেছে, বন্ধুর "প্রথম Accepted কাজে" একবারই বোনাস পাবে।
    বোনাসের টাকা Admin panel থেকে সেট করা (settings/main → referralBonus, না থাকলে ৳30)।
    referralStats/{বন্ধুর uid} ডকুমেন্ট থাকা মানে ওই বন্ধুর জন্য বোনাস আগেই দেওয়া হয়ে গেছে। */
+const autoMatchAll=async()=>{
+ if(matching)return;
+ matching=true;
+ try{
+  let guard=0;
+  while(guard++<15){
+   const free=AP.filter(p=>!p.inUse).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
+   const waiting=T.some(t=>t.status==="requested"&&t.type!=="old");
+   if(!free||!waiting)break;
+   const ok=await tryAutoAssign(autoPool.doc(free.id));
+   if(!ok)break;
+   // পরের ধাপ চালানোর আগে স্থানীয়ভাবে (লোকালি) হিসেব আপডেট — আসল ডেটা তো onSnapshot থেকে একটু পরে আসবে
+   AP=AP.map(p=>p.id===free.id?{...p,inUse:true}:p);
+   const oldest=T.filter(t=>t.status==="requested"&&t.type!=="old").sort((a,b)=>(a.t||0)-(b.t||0))[0];
+   if(oldest)T=T.map(t=>t.id===oldest.id?{...t,status:"ready"}:t);
+  }
+ }finally{matching=false;}
+};
 const tryAutoAssign=async(poolRef)=>{
  try{
   const waiting=T.filter(t=>t.status==="requested"&&t.type!=="old").sort((a,b)=>(a.t||0)-(b.t||0));
@@ -775,9 +793,9 @@ const bindAR=()=>{
  unsubscribers.push(referralBonuses.onSnapshot(s=>{B=s.docs.map(d=>({id:d.id,...d.data()}));draw()}));
  unsubscribers.push(blocked.onSnapshot(s=>{Bl={};s.docs.forEach(d=>{Bl[d.id]=d.data()});draw()}));
  unsubscribers.push(profiles.onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()}));draw()}));
- unsubscribers.push(tasks.onSnapshot(s=>{T=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
+ unsubscribers.push(tasks.onSnapshot(s=>{T=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw();autoMatchAll();}));
  unsubscribers.push(withdrawals.onSnapshot(s=>{W=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));draw()}));
- unsubscribers.push(autoPool.onSnapshot(s=>{AP=s.docs.map(d=>({id:d.id,...d.data()}));draw()}));
+ unsubscribers.push(autoPool.onSnapshot(s=>{AP=s.docs.map(d=>({id:d.id,...d.data()}));draw();autoMatchAll();}));
  unsubscribers.push(settings.doc("main").onSnapshot(d=>{rate=d.exists?Number(d.data().taskRate)||0:0;{const rb=d.exists?Number(d.data().referralBonus):NaN;refBonus=Number.isFinite(rb)&&rb>=0?rb:30}aboutText=d.exists?String(d.data().aboutText||""):"";{const x=d.data()||{};oldRate=Number(x.oldRate)||0;oldMail=String(x.oldEmail||"")}draw()}));
 }
 var minStop;auth.onAuthStateChanged(u=>{if(minStop)minStop();if(u)minStop=settings.doc("main").onSnapshot(d=>{minW=Number((d.data()||{}).minWithdraw)||50})});
